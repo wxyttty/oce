@@ -1,0 +1,2008 @@
+{
+  "tool": "csp",
+  "version": "csp 0.1.16",
+  "index": "/tmp/csp-idx-cc",
+  "config": "csp",
+  "queries": [
+    {
+      "id": "Q01",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/2-providers/2.2-switch.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/user-manual/zh/5-faq/5.1-config-files.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "src-tauri/src/app_config.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q02",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml",
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/config.rs",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/proxy/json_canonical.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "CONTRIBUTING.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q03",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 138,
+      "top_paths": [
+        "src-tauri/src/services/session_usage_opencode.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "src-tauri/src/config.rs",
+        "src-tauri/src/services/env_manager.rs",
+        "src-tauri/src/hermes_config.rs",
+        "docs/release-notes/v3.19.0-zh.md",
+        "src-tauri/src/services/session_usage.rs",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.16.4-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q04",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/commands/proxy.rs",
+        "docs/user-manual/zh/5-faq/5.1-config-files.md",
+        "src-tauri/src/linux_fix.rs",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "src-tauri/src/commands/settings.rs",
+        "src-tauri/src/lightweight.rs",
+        "src-tauri/src/services/skill.rs",
+        "docs/release-notes/v3.16.5-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q05",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "docs/user-manual/zh/5-faq/5.1-config-files.md",
+        "src-tauri/src/lib.rs",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "src-tauri/src/opencode_config.rs",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q06",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "tailwind.config.cjs",
+        "postcss.config.cjs",
+        ".github/labeler.yml",
+        "src-tauri/src/app_store.rs",
+        "docs/release-notes/v3.16.5-zh.md",
+        "src-tauri/src/hermes_config.rs",
+        "src-tauri/src/app_config.rs",
+        "docs/user-manual/zh/1-getting-started/1.1-introduction.md",
+        "CHANGELOG.md",
+        "docs/release-notes/v3.8.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q07",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src/i18n/index.ts",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "CONTRIBUTING.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "src-tauri/src/services/session_usage_opencode.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q08",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.40351,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/user-manual/zh/3-extensions/3.1-mcp.md",
+        "src-tauri/src/mcp/codex.rs",
+        "src-tauri/src/mcp/mod.rs",
+        "src/lib/api/mcp.ts",
+        "src/hooks/useMcp.ts",
+        "src-tauri/src/commands/mcp.rs",
+        "src-tauri/src/mcp/claude.rs",
+        "src-tauri/src/services/mcp.rs",
+        "src-tauri/src/claude_mcp.rs",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q09",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.270784,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "src-tauri/src/deeplink/provider.rs",
+        "docs/user-manual/zh/2-providers/2.4-sort-duplicate.md",
+        "src-tauri/src/services/provider/live.rs",
+        "src/components/providers/forms/ProviderPresetSelector.tsx",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "src/components/providers/ProviderCard.tsx",
+        "src/utils/providerCapabilities.ts",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "src-tauri/src/provider.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q10",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/guides/proxy-guide-zh.md",
+        "docs/user-manual/zh/4-proxy/4.3-failover.md",
+        "docs/release-notes/v3.11.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.12.2-zh.md",
+        "docs/release-notes/v3.11.1-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q11",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "session-manager.md",
+        "src-tauri/src/commands/session_manager.rs",
+        "docs/user-manual/zh/3-extensions/3.4-sessions.md",
+        "src-tauri/src/services/session_usage_gemini.rs",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "README_ZH.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q12",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 0.760188,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "src-tauri/src/services/skill.rs",
+        "docs/user-manual/zh/3-extensions/3.3-skills.md",
+        "src-tauri/src/commands/skill.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "src-tauri/src/services/profile.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/services/sql_helpers.rs",
+        "src/types.ts"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q13",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/user-manual/zh/2-providers/2.3-edit.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "src-tauri/src/proxy/provider_router.rs",
+        "src-tauri/src/services/provider/live.rs",
+        "src/components/providers/forms/ProviderPresetSelector.tsx",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "src-tauri/src/deeplink/provider.rs",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/release-notes/v3.16.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q14",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/mcp/codex.rs",
+        "docs/user-manual/zh/3-extensions/3.1-mcp.md",
+        "src/components/deeplink/McpConfirmation.tsx",
+        "src-tauri/src/commands/mcp.rs",
+        "src-tauri/src/mcp/claude.rs",
+        "docs/user-manual/ja/3-extensions/3.1-mcp.md",
+        "src-tauri/src/mcp/gemini.rs",
+        "src-tauri/src/services/mcp.rs",
+        "src-tauri/src/claude_mcp.rs",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q15",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src-tauri/src/panic_hook.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.3-interface.md",
+        "README_ZH.md",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/release-notes/v3.13.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q16",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "src-tauri/src/commands/misc.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q17",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "src-tauri/src/services/prompt.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/app_config.rs",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/opencode_config.rs",
+        "src-tauri/src/services/session_usage.rs",
+        "src-tauri/src/services/mcp.rs",
+        "docs/pi-native-contract-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q18",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "src/hooks/useTauriEvent.ts",
+        "src-tauri/src/services/session_usage_grokbuild.rs",
+        "docs/release-notes/v3.6.0-zh.md",
+        "docs/release-notes/v3.6.1-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "src/main.tsx",
+        "src-tauri/src/services/coding_plan.rs",
+        "src-tauri/src/lib.rs",
+        "CONTRIBUTING.md",
+        "src-tauri/src/commands/settings.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q19",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src/lib/api/globalProxy.ts",
+        "src/lib/api/proxy.ts",
+        "docs/guides/proxy-guide-zh.md",
+        "src-tauri/src/services/proxy.rs",
+        "src-tauri/src/proxy/http_client.rs",
+        "docs/user-manual/zh/4-proxy/4.1-service.md",
+        "src-tauri/src/commands/global_proxy.rs",
+        "src/types/proxy.ts",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "src-tauri/src/commands/proxy.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q20",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/user-manual/zh/2-providers/2.5-usage-query.md",
+        "src-tauri/src/proxy/providers/transform_codex_chat.rs",
+        "src-tauri/src/deeplink/provider.rs",
+        "src/utils/providerCapabilities.ts",
+        "src/components/providers/forms/ProviderPresetSelector.tsx",
+        "src-tauri/src/services/provider/live.rs",
+        "src/hooks/useProviderActions.ts"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q21",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/guides/proxy-guide-zh.md",
+        "docs/user-manual/zh/4-proxy/4.1-service.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/release-notes/v3.9.0-zh.md",
+        "src/lib/query/queries.ts",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/services/coding_plan.rs",
+        "docs/release-notes/v3.18.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q22",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/claude-codex-routing-guide-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.7.1-zh.md",
+        "docs/release-notes/v3.7.0-zh.md",
+        "src-tauri/src/proxy/providers/transform_codex_chat.rs",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "src-tauri/src/services/model_fetch.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q23",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q24",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "src-tauri/src/services/session_usage_grokbuild.rs",
+        "docs/release-notes/v3.6.1-zh.md",
+        "docs/release-notes/v3.6.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.16.1-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q25",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/release-notes/v3.12.2-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/release-notes/v3.11.1-zh.md",
+        "docs/release-notes/v3.7.0-zh.md",
+        "docs/release-notes/v3.10.0-zh.md",
+        "docs/release-notes/v3.7.1-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q26",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "src-tauri/src/services/webdav.rs",
+        "src-tauri/src/commands/webdav_sync.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/release-notes/v3.12.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/services/provider/mod.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q27",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.239812,
+      "elapsed_ms": 141,
+      "top_paths": [
+        "src-tauri/src/services/mcp.rs",
+        "src-tauri/src/commands/mcp.rs",
+        "src-tauri/src/mcp/codex.rs",
+        "docs/user-manual/zh/3-extensions/3.1-mcp.md",
+        "src-tauri/src/mcp/grokbuild.rs",
+        "src/hooks/useMcp.ts",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/commands/misc.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q28",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 138,
+      "top_paths": [
+        "src-tauri/src/proxy/providers/transform_codex_chat.rs",
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "src/utils/providerCapabilities.ts",
+        "src/utils/providerMetaUtils.ts",
+        "src/components/providers/ProviderList.tsx",
+        "src-tauri/src/services/provider/live.rs",
+        "src/config/grokBuildProviderPresets.ts",
+        "src/lib/api/providers.ts",
+        "docs/user-manual/zh/2-providers/2.1-add.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q29",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/guides/proxy-guide-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "src-tauri/src/services/session_usage_grokbuild.rs",
+        "src-tauri/src/commands/session_manager.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/guides/codex-deepseek-routing-guide-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-claude-routing-guide-zh.md",
+        "src-tauri/src/services/stream_check.rs",
+        "docs/guides/claude-codex-routing-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q30",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.14704,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/user-manual/zh/5-faq/5.3-deeplink.md",
+        "src/utils/deeplinkRisk.ts",
+        "src-tauri/src/deeplink/provider.rs",
+        "src-tauri/src/deeplink/skill.rs",
+        "src/components/DeepLinkImportDialog.tsx",
+        "src/components/deeplink/McpConfirmation.tsx",
+        "src-tauri/src/deeplink/tests.rs",
+        "docs/release-notes/v3.14.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/lib.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q31",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.8.0-zh.md",
+        "docs/release-notes/v3.7.1-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "src-tauri/src/services/provider/mod.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q32",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/pi-live-provider-sync-requirements-zh.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "src-tauri/src/config.rs",
+        "src-tauri/src/services/provider/live.rs",
+        "docs/release-notes/v3.12.2-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/commands/proxy.rs",
+        "docs/user-manual/zh/2-providers/2.5-usage-query.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "src-tauri/src/settings.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q33",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/lib.rs",
+        "docs/release-notes/v3.15.0-zh.md",
+        "src-tauri/src/proxy/handlers.rs",
+        "src-tauri/src/commands/misc.rs",
+        "src/lib/api/providers.ts",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "src-tauri/src/services/provider/mod.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q34",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 0.380094,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/commands/mcp.rs",
+        "src-tauri/src/commands/profile.rs",
+        "src-tauri/src/commands/session_manager.rs",
+        "src-tauri/src/commands/settings.rs",
+        "src-tauri/src/database/backup.rs",
+        "src/hooks/useTauriEvent.ts",
+        "src-tauri/src/commands/usage.rs",
+        "src-tauri/src/commands/import_export.rs",
+        "src-tauri/src/commands/config.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q35",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "src-tauri/src/proxy/providers/copilot_auth.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/pi-thinking-level-map-requirements-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.16.3-zh.md",
+        "src/lib/frontendLogger.ts",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "src-tauri/src/services/proxy.rs",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q36",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 127,
+      "top_paths": [
+        "src-tauri/src/proxy/providers/copilot_auth.rs",
+        "src/lib/api/copilot.ts",
+        "src-tauri/src/commands/copilot.rs",
+        "src-tauri/src/proxy/copilot_optimizer.rs",
+        "src-tauri/src/proxy/providers/copilot_model_map.rs",
+        "src/lib/query/copilot.ts",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/proxy/forwarder.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q37",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.430677,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "src-tauri/src/services/stream_check.rs",
+        "src-tauri/src/commands/stream_check.rs",
+        "docs/user-manual/zh/3-extensions/3.3-skills.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "src-tauri/src/services/skill.rs",
+        "docs/release-notes/v3.14.1-zh.md",
+        "CONTRIBUTING.md",
+        "session-manager.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q38",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.30103,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/app_config.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/services/session_usage_gemini.rs",
+        "src-tauri/src/config.rs",
+        "src-tauri/src/services/session_usage.rs",
+        "src-tauri/src/services/prompt.rs",
+        "src-tauri/src/services/session_usage_opencode.rs",
+        "src-tauri/src/panic_hook.rs",
+        "src-tauri/src/commands/config.rs",
+        "src-tauri/src/gemini_config.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q39",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "src-tauri/src/services/profile.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "src-tauri/src/config.rs",
+        "src-tauri/src/services/proxy.rs",
+        "src-tauri/src/mcp/codex.rs",
+        "docs/release-notes/v3.12.2-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/pi-live-provider-sync-requirements-zh.md",
+        "src/lib/api/profiles.ts",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q40",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/services/prompt.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src-tauri/src/services/provider/mod.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q41",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/guides/proxy-guide-zh.md",
+        "src-tauri/src/commands/session_manager.rs",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "src/config/codingPlanProviders.ts",
+        "src-tauri/src/commands/misc.rs",
+        "docs/pi-live-provider-sync-requirements-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/user-manual/zh/3-extensions/3.4-sessions.md",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q42",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.137555,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/user-manual/zh/1-getting-started/1.1-introduction.md",
+        "docs/release-notes/v3.7.0-zh.md",
+        "docs/release-notes/v3.7.1-zh.md",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/commands/global_proxy.rs",
+        "src-tauri/src/proxy/forwarder.rs",
+        "src-tauri/src/services/subscription_grok.rs",
+        "src-tauri/src/usage_events.rs",
+        "src-tauri/src/proxy/handlers.rs",
+        "src-tauri/src/proxy/providers/auth.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q43",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.562727,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/proxy/providers/copilot_auth.rs",
+        "src/lib/api/copilot.ts",
+        "src-tauri/src/commands/copilot.rs",
+        "src-tauri/src/proxy/providers/copilot_model_map.rs",
+        "src-tauri/src/proxy/copilot_optimizer.rs",
+        "docs/release-notes/v3.13.0-zh.md",
+        "src/config/claudeProviderPresets.ts",
+        "src-tauri/src/proxy/forwarder.rs",
+        "src-tauri/src/commands/misc.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q44",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.119906,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/services/stream_check.rs",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q45",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.239812,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "src-tauri/src/panic_hook.rs",
+        "src-tauri/src/commands/config.rs",
+        "src-tauri/src/commands/mcp.rs",
+        "src-tauri/src/codex_history_migration.rs",
+        "src-tauri/src/services/mcp.rs",
+        "src-tauri/src/services/proxy.rs",
+        "src-tauri/src/codex_config.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/app_config.rs",
+        "docs/guides/claude-codex-routing-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q46",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "src-tauri/src/services/skill.rs",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "src-tauri/src/lib.rs",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q47",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.184651,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "src-tauri/src/services/prompt.rs",
+        "src-tauri/src/app_config.rs",
+        "src-tauri/src/services/profile.rs",
+        "src-tauri/src/deeplink/prompt.rs",
+        "docs/user-manual/en/5-faq/5.3-deeplink.md",
+        "docs/user-manual/zh/3-extensions/3.2-prompts.md",
+        "src/components/sessions/utils.ts",
+        "deplink.html",
+        "src-tauri/src/session_manager/providers/codex.rs",
+        "src/components/prompts/PromptToggle.tsx"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q48",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.283255,
+      "elapsed_ms": 127,
+      "top_paths": [
+        "src-tauri/src/proxy/providers/copilot_auth.rs",
+        "src-tauri/src/proxy/providers/codex_oauth_auth.rs",
+        "src-tauri/src/commands/auth.rs",
+        "src-tauri/src/proxy/providers/auth.rs",
+        "src/lib/api/auth.ts",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/guides/proxy-guide-zh.md",
+        "README_ZH.md",
+        "src-tauri/src/commands/copilot.rs",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q49",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.950234,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src/lib/api/copilot.ts",
+        "src-tauri/src/proxy/providers/copilot_auth.rs",
+        "src-tauri/src/commands/copilot.rs",
+        "src-tauri/src/proxy/copilot_optimizer.rs",
+        "src/components/providers/forms/CopilotAuthSection.tsx",
+        "src-tauri/src/proxy/providers/copilot_model_map.rs",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/proxy/forwarder.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q50",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.524793,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/services/stream_check.rs",
+        "src-tauri/src/services/env_checker.rs",
+        "src/lib/api/env.ts",
+        "src-tauri/src/commands/env.rs",
+        "src-tauri/src/services/env_manager.rs",
+        "src/App.tsx",
+        "docs/user-manual/en/5-faq/5.4-env-conflict.md",
+        "src/components/env/EnvWarningBanner.tsx",
+        "docs/user-manual/zh/5-faq/5.4-env-conflict.md",
+        "docs/user-manual/ja/5-faq/5.4-env-conflict.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q51",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "docs/release-notes/v3.8.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "README_ZH.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q52",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "CONTRIBUTING.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/services/skill.rs",
+        "docs/release-notes/v3.16.4-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q53",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 127,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/release-notes/v3.11.1-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q54",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-deepseek-routing-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.2-installation.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "README_ZH.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q55",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "README_ZH.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/user-manual/zh/2-providers/2.2-switch.md",
+        "docs/user-manual/zh/4-proxy/4.2-routing.md",
+        "src-tauri/src/services/mcp.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q56",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/user-manual/zh/4-proxy/4.5-model-test.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q57",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src/lib/version.ts",
+        "docs/release-notes/v3.16.4-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q58",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/user-manual/zh/5-faq/5.1-config-files.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "README_ZH.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "src-tauri/src/lib.rs",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q59",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/lib.rs",
+        "docs/user-manual/zh/1-getting-started/1.3-interface.md",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/release-notes/v3.9.0-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "src-tauri/src/services/skill.rs",
+        "src-tauri/src/claude_mcp.rs",
+        "docs/release-notes/v3.6.1-zh.md",
+        "docs/release-notes/v3.6.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q60",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "CONTRIBUTING.md",
+        "docs/user-manual/zh/1-getting-started/1.3-interface.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/pi-native-contract-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q61",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 137,
+      "top_paths": [
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.11.0-zh.md",
+        "docs/pi-native-contract-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q62",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/user-manual/zh/2-providers/2.5-usage-query.md",
+        "src/config/grokBuildProviderPresets.ts",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "src-tauri/src/services/session_usage_grokbuild.rs",
+        "docs/release-notes/v3.11.1-zh.md",
+        "docs/release-notes/v3.11.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q63",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 137,
+      "top_paths": [
+        "src-tauri/src/app_config.rs",
+        "docs/release-notes/v3.11.0-zh.md",
+        "src-tauri/src/proxy/handler_context.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "src/components/providers/ProviderList.tsx",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/release-notes/v3.18.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q64",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "README_ZH.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/user-manual/zh/4-proxy/4.2-routing.md",
+        "src/components/settings/AboutSection.tsx",
+        "docs/release-notes/v3.19.0-zh.md",
+        "src-tauri/src/database/backup.rs",
+        "docs/release-notes/v3.16.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q65",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 127,
+      "top_paths": [
+        "docs/user-manual/zh/2-providers/2.3-edit.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/release-notes/v3.14.0-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.7.1-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q66",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 127,
+      "top_paths": [
+        "src/components/MarkdownEditor.tsx",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/user-manual/zh/3-extensions/3.2-prompts.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "README_ZH.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q67",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.11.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "README_ZH.md",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q68",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "src-tauri/src/lib.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.8.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q69",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 139,
+      "top_paths": [
+        "docs/user-manual/zh/5-faq/5.3-deeplink.md",
+        "src/components/DeepLinkImportDialog.tsx",
+        "src/utils/deeplinkRisk.ts",
+        "src-tauri/src/deeplink/provider.rs",
+        "src/components/deeplink/McpConfirmation.tsx",
+        "src-tauri/src/deeplink/skill.rs",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "src-tauri/src/provider.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q70",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src/hooks/useSettings.ts",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/guides/claude-codex-routing-guide-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/commands/misc.rs",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q71",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "src/hooks/useBackupManager.ts",
+        "src/components/providers/forms/hooks/useCommonConfigSnippet.ts",
+        "src/hooks/useSettings.ts",
+        "src/components/providers/forms/hooks/useCodexCommonConfig.ts",
+        "src/hooks/useSkills.ts",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.7.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "session-manager.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q72",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.430677,
+      "elapsed_ms": 137,
+      "top_paths": [
+        "src/hooks/useDragSort.ts",
+        "src/components/providers/forms/ProviderPresetSelector.tsx",
+        "docs/user-manual/zh/2-providers/2.4-sort-duplicate.md",
+        "src/components/providers/ProviderList.tsx",
+        "src-tauri/src/proxy/provider_router.rs",
+        "src/components/providers/FailoverPriorityBadge.tsx",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/services/provider/mod.rs",
+        "docs/release-notes/v3.16.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q73",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 140,
+      "top_paths": [
+        "src/hooks/useSessionSearch.ts",
+        "src/hooks/useTauriEvent.ts",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.11.0-zh.md",
+        "README_ZH.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/user-manual/zh/3-extensions/3.4-sessions.md",
+        "docs/guides/claude-codex-routing-guide-zh.md",
+        "docs/release-notes/v3.15.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q74",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 145,
+      "top_paths": [
+        "docs/user-manual/zh/5-faq/5.3-deeplink.md",
+        "src/lib/api/deeplink.ts",
+        "src/utils/deeplinkRisk.ts",
+        "src-tauri/src/deeplink/provider.rs",
+        "docs/user-manual/ja/5-faq/5.3-deeplink.md",
+        "src/components/DeepLinkImportDialog.tsx",
+        "docs/release-notes/v3.16.3-zh.md",
+        "src/components/deeplink/McpConfirmation.tsx",
+        "src-tauri/src/deeplink/skill.rs",
+        "session-manager.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q75",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src/lib/api/omo.ts",
+        "docs/release-notes/v3.9.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/guides/codex-claude-routing-guide-zh.md",
+        "src/lib/api/config.ts",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/release-notes/v3.16.4-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q76",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 138,
+      "top_paths": [
+        "src-tauri/src/services/provider/mod.rs",
+        "src/components/providers/ProviderCard.tsx",
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "src/config/codexProviderPresets.ts",
+        "docs/user-manual/zh/2-providers/2.2-switch.md",
+        "src-tauri/src/deeplink/provider.rs",
+        "src-tauri/src/services/provider/live.rs",
+        "src-tauri/src/provider.rs",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "src/utils/providerConfigUtils.ts"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q77",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/user-manual/zh/1-getting-started/1.5-settings.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.3-interface.md",
+        "docs/release-notes/v3.6.1-zh.md",
+        "docs/release-notes/v3.14.0-zh.md",
+        "docs/release-notes/v3.6.0-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "session-manager.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q78",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/guides/codex-official-auth-preservation-guide-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q79",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "docs/release-notes/v3.11.1-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "src-tauri/src/database/dao/providers.rs",
+        "src-tauri/src/database/dao/skills.rs",
+        "docs/guides/claude-codex-routing-guide-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.17.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q80",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/pi-native-contract-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/guides/codex-desktop-custom-model-visibility-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q81",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/guides/codex-claude-routing-guide-zh.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/guides/claude-codex-routing-guide-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q82",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "docs/release-notes/v3.14.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/user-manual/zh/3-extensions/3.3-skills.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q83",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 131,
+      "top_paths": [
+        "docs/user-manual/zh/2-providers/2.1-add.md",
+        "docs/user-manual/zh/2-providers/2.6-claude-desktop.md",
+        "docs/user-manual/zh/2-providers/2.4-sort-duplicate.md",
+        "src/utils/providerCapabilities.ts",
+        "docs/user-manual/zh/2-providers/2.3-edit.md",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/user-manual/zh/4-proxy/4.3-failover.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/user-manual/zh/1-getting-started/1.1-introduction.md",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q84",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/user-manual/zh/4-proxy/4.3-failover.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "README_ZH.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.11.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q85",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 128,
+      "top_paths": [
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/user-manual/zh/5-faq/5.4-env-conflict.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.16.3-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q86",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 129,
+      "top_paths": [
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/user-manual/zh/4-proxy/4.1-service.md",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q87",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/release-notes/v3.19.1-zh.md",
+        "src-tauri/src/services/session_usage_grokbuild.rs",
+        "src-tauri/src/commands/misc.rs",
+        "src-tauri/src/database/backup.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src-tauri/src/proxy/handlers.rs",
+        "docs/release-notes/v3.19.2-zh.md",
+        "src-tauri/src/services/skill.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q88",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "src-tauri/src/services/mcp.rs",
+        "docs/release-notes/v3.16.2-zh.md",
+        "README_ZH.md",
+        "docs/release-notes/v3.19.2-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q89",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/release-notes/v3.8.0-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "src-tauri/src/database/mod.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/release-notes/v3.14.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q90",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 140,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/guides/proxy-guide-zh.md",
+        "docs/user-manual/zh/5-faq/5.2-questions.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/user-manual/zh/3-extensions/3.1-mcp.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/user-manual/zh/4-proxy/4.1-service.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q91",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.14.1-zh.md",
+        "docs/release-notes/v3.16.1-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.12.2-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/release-notes/v3.6.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q92",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 134,
+      "top_paths": [
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md",
+        "docs/user-manual/zh/4-proxy/4.2-routing.md",
+        "docs/release-notes/v3.16.4-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/user-manual/zh/4-proxy/4.3-failover.md",
+        "docs/release-notes/v3.11.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q93",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 133,
+      "top_paths": [
+        "docs/release-notes/v3.11.0-zh.md",
+        "docs/user-manual/zh/3-extensions/3.5-workspace.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/user-manual/zh/5-faq/5.1-config-files.md",
+        "docs/release-notes/v3.12.3-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.11.1-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/pi-frontend-uiux-guidelines-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q94",
+      "category": "cross_language",
+      "top1": 1,
+      "ndcg": 0.760188,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "src/lib/api/profiles.ts",
+        "src/components/profiles/scope.ts",
+        "src-tauri/src/services/profile.rs",
+        "src-tauri/src/database/dao/profiles.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "docs/release-notes/v3.19.1-zh.md",
+        "docs/release-notes/v3.16.5-zh.md",
+        "docs/pi-live-provider-sync-requirements-zh.md",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q95",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 143,
+      "top_paths": [
+        "src-tauri/src/commands/xai_oauth.rs",
+        "src-tauri/src/services/sql_helpers.rs",
+        "src/components/SubscriptionQuotaFooter.tsx",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/2-providers/2.5-usage-query.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src/types.ts"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q96",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.253396,
+      "elapsed_ms": 136,
+      "top_paths": [
+        "src-tauri/src/commands/proxy.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/database/dao/failover.rs",
+        "src-tauri/src/proxy/failover_switch.rs",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src/lib/api/failover.ts",
+        "src-tauri/src/tray.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/release-notes/v3.14.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q97",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 130,
+      "top_paths": [
+        "src-tauri/src/services/sql_helpers.rs",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "docs/release-notes/v3.16.0-zh.md",
+        "docs/release-notes/v3.16.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.19.2-zh.md",
+        "session-manager.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src/types.ts"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q98",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/release-notes/v3.7.0-zh.md",
+        "src-tauri/src/services/profile.rs",
+        "docs/release-notes/v3.7.1-zh.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/release-notes/v3.15.0-zh.md",
+        "docs/release-notes/v3.13.0-zh.md",
+        "src/lib/query/queries.ts",
+        "docs/release-notes/v3.17.0-zh.md",
+        "src-tauri/src/services/proxy.rs"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q99",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 135,
+      "top_paths": [
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "docs/user-manual/zh/3-extensions/3.4-sessions.md",
+        "docs/user-manual/zh/4-proxy/4.4-usage.md",
+        "docs/release-notes/v3.11.0-zh.md",
+        "docs/release-notes/v3.17.0-zh.md",
+        "session-manager.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "src-tauri/src/provider.rs",
+        "docs/release-notes/v3.19.2-zh.md",
+        "docs/release-notes/v3.19.0-zh.md"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q100",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.190047,
+      "elapsed_ms": 132,
+      "top_paths": [
+        "src-tauri/src/services/stream_check.rs",
+        "src/hooks/useStreamCheck.ts",
+        "src-tauri/src/commands/stream_check.rs",
+        "docs/release-notes/v3.17.0-zh.md",
+        "docs/release-notes/v3.18.0-zh.md",
+        "docs/user-manual/zh/4-proxy/4.5-model-test.md",
+        "docs/release-notes/v3.19.0-zh.md",
+        "docs/guides/codex-unified-session-history-guide-zh.md",
+        "src-tauri/src/proxy/handlers.rs"
+      ],
+      "error": null
+    }
+  ],
+  "total": 24.463165999999998,
+  "top1": 9,
+  "ndcgMean": 0.15463166,
+  "elapsedMs": {
+    "p50": 131,
+    "p90": 137
+  }
+}

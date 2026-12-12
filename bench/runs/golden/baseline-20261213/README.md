@@ -57,3 +57,29 @@ API_KEY=... uv run python scripts/run_retrieval_eval.py \
 ```
 
 首次上传去掉 `--reuse-index`。
+## csp 对比（同题同仓库，2026-12-13）
+
+csp 0.1.16，本地 `csp index --content all` 预建索引，`--top-k 10`；
+文件序列去重后用同一 `score_query` 打分（Top-1 + nDCG@10）。
+
+| 基准 | OCE 总分 | csp 总分 | OCE Top-1 | csp Top-1 | OCE nDCG | csp nDCG | OCE p50 | csp p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| flask | 164.78 / 200（82.4%） | 77.96 / 200（39.0%） | 78% | 30% | 0.868 | 0.480 | 0.73s | 59ms |
+| cc-switch | 148.92 / 200（74.5%） | 24.46 / 200（12.2%） | 69% | 9% | 0.799 | 0.155 | 1.81s | 131ms |
+
+csp 在 10 个类别上全部低于 OCE。
+
+**口径说明**：这两份基准是中文查询。csp 使用本地静态英文代码模型（blink-code-16M），
+中文语义天然弱；其公开 0.85 NDCG 是英文语料（1,251 查询 / 63 仓库）。英文探针
+（"Where is the Flask application class defined?"）csp Top-1 命中 `src/flask/app.py`，
+说明差距主要来自语言与嵌入能力，不是检索管线故障。
+
+复现：
+
+```bash
+csp index <repo> -o /tmp/csp-idx --content all
+python3 scripts/bench-csp.py --benchmark-dir ../oce-benchmark \
+  --repo-root ../oce-benchmark/repos/flask \
+  --queries ../oce-benchmark/benchmarks/flask-retrieval-benchmark.jsonl \
+  --index /tmp/csp-idx --output out.md --json-output out.json
+```

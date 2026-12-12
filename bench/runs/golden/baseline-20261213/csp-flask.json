@@ -1,0 +1,2004 @@
+{
+  "tool": "csp",
+  "version": "csp 0.1.16",
+  "index": "/tmp/csp-idx-flask",
+  "config": "csp",
+  "queries": [
+    {
+      "id": "Q01",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/cli.py",
+        "docs/cli.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "docs/tutorial/layout.rst",
+        "src/flask/helpers.py",
+        "docs/installation.rst",
+        "docs/design.rst",
+        "docs/errorhandling.rst",
+        "docs/tutorial/factory.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q02",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "docs/api.rst",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "docs/patterns/singlepageapplications.rst",
+        "docs/cli.rst",
+        "docs/quickstart.rst",
+        "docs/patterns/fileuploads.rst",
+        "src/flask/sansio/app.py",
+        "docs/errorhandling.rst",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q03",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.356207,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py",
+        "src/flask/ctx.py",
+        "src/flask/blueprints.py",
+        "CHANGES.rst",
+        "docs/cli.rst",
+        "docs/quickstart.rst",
+        "src/flask/__init__.py",
+        "docs/extensiondev.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q04",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/config.py",
+        "src/flask/sessions.py",
+        "src/flask/app.py",
+        "docs/config.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/blueprints.py",
+        "src/flask/wrappers.py",
+        "docs/logging.rst",
+        "src/flask/cli.py",
+        "docs/tutorial/factory.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q05",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "docs/config.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "CHANGES.rst",
+        "docs/cli.rst",
+        "docs/patterns/urlprocessors.rst",
+        "tests/test_apps/cliapp/inner1/inner2/flask.py",
+        "docs/extensiondev.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q06",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "docs/cli.rst",
+        "src/flask/cli.py",
+        "src/flask/sansio/scaffold.py",
+        "CHANGES.rst",
+        "docs/config.rst",
+        "tests/test_instance_config.py",
+        "src/flask/blueprints.py",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q07",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/config.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/deploy.rst",
+        "src/flask/sessions.py",
+        "docs/api.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/cli.rst",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q08",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "docs/testing.rst",
+        "src/flask/json/tag.py",
+        "CHANGES.rst",
+        "docs/config.rst",
+        "docs/tutorial/tests.rst",
+        "src/flask/ctx.py",
+        "docs/quickstart.rst",
+        "docs/web-security.rst",
+        "src/flask/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q09",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "docs/config.rst",
+        "docs/quickstart.rst",
+        "docs/web-security.rst",
+        "src/flask/json/tag.py",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/patterns/javascript.rst",
+        "src/flask/ctx.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q10",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 61,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "docs/tutorial/index.rst",
+        "src/flask/cli.py",
+        "src/flask/sansio/scaffold.py",
+        "docs/cli.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/config.py",
+        "docs/testing.rst",
+        "src/flask/helpers.py",
+        "docs/tutorial/static.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q11",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/patterns/deferredcallbacks.rst",
+        "src/flask/ctx.py",
+        "src/flask/sansio/blueprints.py",
+        "docs/shell.rst",
+        "docs/reqcontext.rst",
+        "src/flask/wrappers.py",
+        "CHANGES.rst",
+        "docs/patterns/requestchecksum.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q12",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.294081,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/config.rst",
+        "src/flask/sessions.py",
+        "docs/patterns/requestchecksum.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "docs/tutorial/views.rst",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/templating.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q13",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/reqcontext.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/tutorial/tests.rst",
+        "docs/testing.rst",
+        "docs/design.rst",
+        "docs/patterns/requestchecksum.rst",
+        "docs/extensiondev.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q14",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 0.619906,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/sansio/app.py",
+        "docs/patterns/lazyloading.rst",
+        "src/flask/app.py",
+        "docs/patterns/appfactories.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/appcontext.rst",
+        "docs/api.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/patterns/urlprocessors.rst",
+        "docs/patterns/appdispatch.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q15",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/quickstart.rst",
+        "docs/blueprints.rst",
+        "CHANGES.rst",
+        "tests/test_user_error_handler.py",
+        "docs/cli.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/sansio/blueprints.py",
+        "docs/tutorial/views.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q16",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/views.py",
+        "docs/views.rst",
+        "docs/tutorial/views.rst",
+        "docs/extensiondev.rst",
+        "docs/async-await.rst",
+        "docs/patterns/lazyloading.rst",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py",
+        "docs/api.rst",
+        "tests/test_views.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q17",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 0.674174,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/json/provider.py",
+        "src/flask/json/tag.py",
+        "CHANGES.rst",
+        "docs/patterns/javascript.rst",
+        "src/flask/json/__init__.py",
+        "docs/quickstart.rst",
+        "docs/views.rst",
+        "docs/errorhandling.rst",
+        "docs/api.rst",
+        "tests/test_json.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q18",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 0.79602,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/json/tag.py",
+        "src/flask/json/provider.py",
+        "docs/api.rst",
+        "src/flask/json/__init__.py",
+        "docs/patterns/javascript.rst",
+        "docs/testing.rst",
+        "tests/test_json.py",
+        "tests/test_json_tag.py",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q19",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "docs/cli.rst",
+        "src/flask/cli.py",
+        "docs/shell.rst",
+        "src/flask/app.py",
+        "docs/quickstart.rst",
+        "docs/testing.rst",
+        "src/flask/testing.py",
+        "docs/config.rst",
+        "docs/tutorial/layout.rst",
+        "docs/appcontext.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q20",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 0.760188,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "src/flask/app.py",
+        "docs/testing.rst",
+        "src/flask/testing.py",
+        "CHANGES.rst",
+        "docs/tutorial/tests.rst",
+        "tests/test_basic.py",
+        "tests/test_testing.py",
+        "docs/api.rst",
+        "tests/test_helpers.py",
+        "src/flask/sansio/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q21",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "src/flask/logging.py",
+        "docs/lifecycle.rst",
+        "docs/logging.rst",
+        "docs/deploying/mod_wsgi.rst",
+        "docs/errorhandling.rst",
+        "CHANGES.rst",
+        "docs/patterns/methodoverrides.rst",
+        "docs/design.rst",
+        "src/flask/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q22",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 0.932629,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/blueprints.py",
+        "docs/blueprints.rst",
+        "src/flask/blueprints.py",
+        "docs/tutorial/blog.rst",
+        "docs/cli.rst",
+        "src/flask/debughelpers.py",
+        "docs/tutorial/views.rst",
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q23",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.517442,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "src/flask/sansio/README.md",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/blueprints.py",
+        "src/flask/typing.py",
+        "src/flask/logging.py",
+        "src/flask/sansio/scaffold.py",
+        "docs/quickstart.rst",
+        "docs/deploying/mod_wsgi.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q24",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.294081,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/patterns/deferredcallbacks.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/reqcontext.rst",
+        "docs/patterns/viewdecorators.rst",
+        "src/flask/sansio/blueprints.py",
+        "CHANGES.rst",
+        "src/flask/cli.py",
+        "src/flask/views.py",
+        "docs/tutorial/layout.rst",
+        "docs/cli.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q25",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.100013,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "docs/patterns/javascript.rst",
+        "docs/patterns/jquery.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/views.rst",
+        "docs/tutorial/static.rst",
+        "examples/javascript/js_example/templates/xhr.html",
+        "docs/tutorial/tests.rst",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/packages.rst",
+        "docs/api.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q26",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/patterns/packages.rst",
+        "docs/tutorial/layout.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/tests.rst",
+        "docs/tutorial/views.rst",
+        "docs/blueprints.rst",
+        "docs/conf.py",
+        "docs/tutorial/static.rst",
+        "docs/errorhandling.rst",
+        "docs/patterns/flashing.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q27",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "docs/templating.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "CHANGES.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/tutorial/templates.rst",
+        "docs/tutorial/layout.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/tests.rst",
+        "src/flask/templating.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q28",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/app.py",
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/testing.rst",
+        "docs/patterns/javascript.rst",
+        "docs/tutorial/layout.rst",
+        "docs/lifecycle.rst",
+        "docs/tutorial/tests.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q29",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "src/flask/app.py",
+        "CHANGES.rst",
+        "docs/reqcontext.rst",
+        "docs/quickstart.rst",
+        "docs/blueprints.rst",
+        "docs/lifecycle.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/shell.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q30",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/sansio/blueprints.py",
+        "src/flask/sansio/app.py",
+        "docs/blueprints.rst",
+        "docs/patterns/appfactories.rst",
+        "docs/appcontext.rst",
+        "docs/tutorial/views.rst",
+        "src/flask/app.py",
+        "docs/cli.rst",
+        "src/flask/cli.py",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q31",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/deploying/mod_wsgi.rst",
+        "docs/quickstart.rst",
+        "docs/lifecycle.rst",
+        "docs/deploying/index.rst",
+        "docs/tutorial/layout.rst",
+        "docs/deploying/uwsgi.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/shell.rst",
+        "CHANGES.rst",
+        "docs/api.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q32",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "docs/shell.rst",
+        "src/flask/wrappers.py",
+        "src/flask/sansio/blueprints.py",
+        "docs/reqcontext.rst",
+        "src/flask/ctx.py",
+        "docs/tutorial/layout.rst",
+        "src/flask/helpers.py",
+        "docs/lifecycle.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q33",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.674174,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "docs/config.rst",
+        "docs/quickstart.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "src/flask/app.py",
+        "docs/web-security.rst",
+        "CHANGES.rst",
+        "src/flask/testing.py",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/viewdecorators.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q34",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.707489,
+      "elapsed_ms": 64,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "src/flask/testing.py",
+        "docs/patterns/fileuploads.rst",
+        "src/flask/ctx.py",
+        "CHANGES.rst",
+        "docs/testing.rst",
+        "docs/quickstart.rst",
+        "docs/reqcontext.rst",
+        "docs/lifecycle.rst",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q35",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.89558,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "src/flask/app.py",
+        "docs/reqcontext.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/blueprints.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/ctx.py",
+        "docs/appcontext.rst",
+        "docs/api.rst",
+        "docs/extensiondev.rst",
+        "docs/tutorial/database.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q36",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.707489,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/sansio/blueprints.py",
+        "docs/blueprints.rst",
+        "docs/tutorial/views.rst",
+        "src/flask/sansio/app.py",
+        "docs/cli.rst",
+        "docs/tutorial/blog.rst",
+        "CHANGES.rst",
+        "src/flask/sansio/scaffold.py",
+        "tests/test_blueprints.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q37",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.517442,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/patterns/urlprocessors.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "src/flask/helpers.py",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/blueprints.py",
+        "src/flask/cli.py",
+        "docs/tutorial/layout.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/patterns/javascript.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q38",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.760188,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/templating.py",
+        "docs/quickstart.rst",
+        "docs/api.rst",
+        "docs/errorhandling.rst",
+        "CHANGES.rst",
+        "docs/patterns/streaming.rst",
+        "docs/patterns/templateinheritance.rst",
+        "docs/templating.rst",
+        "docs/tutorial/layout.rst",
+        "docs/reqcontext.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q39",
+      "category": "call_chain",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "src/flask/app.py",
+        "src/flask/cli.py",
+        "docs/quickstart.rst",
+        "docs/cli.rst",
+        "src/flask/testing.py",
+        "docs/patterns/appfactories.rst",
+        "docs/tutorial/factory.rst",
+        "docs/tutorial/database.rst",
+        "docs/tutorial/install.rst",
+        "docs/patterns/packages.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q40",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "src/flask/app.py",
+        "src/flask/views.py",
+        "docs/views.rst",
+        "docs/async-await.rst",
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/errorhandling.rst",
+        "docs/testing.rst",
+        "docs/reqcontext.rst",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q41",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/testing.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/config.rst",
+        "docs/cli.rst",
+        "docs/tutorial/layout.rst",
+        "tests/test_apps/cliapp/inner1/inner2/flask.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q42",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.333333,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "src/flask/sansio/blueprints.py",
+        "docs/blueprints.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/app.py",
+        "src/flask/wrappers.py",
+        "docs/reqcontext.rst",
+        "tests/test_blueprints.py",
+        "docs/tutorial/tests.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q43",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 66,
+      "top_paths": [
+        "src/flask/config.py",
+        "docs/config.rst",
+        "src/flask/sansio/app.py",
+        "tests/test_config.py",
+        "src/flask/sessions.py",
+        "docs/tutorial/layout.rst",
+        "src/flask/json/provider.py",
+        "src/flask/json/tag.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q44",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "src/flask/views.py",
+        "docs/views.rst",
+        "docs/async-await.rst",
+        "docs/extensiondev.rst",
+        "docs/quickstart.rst",
+        "docs/patterns/methodoverrides.rst",
+        "docs/reqcontext.rst",
+        "docs/api.rst",
+        "src/flask/cli.py",
+        "docs/patterns/fileuploads.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q45",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 61,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "src/flask/app.py",
+        "docs/config.rst",
+        "docs/web-security.rst",
+        "docs/api.rst",
+        "docs/quickstart.rst",
+        "src/flask/ctx.py",
+        "CHANGES.rst",
+        "docs/testing.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q46",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.315465,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "docs/reqcontext.rst",
+        "docs/shell.rst",
+        "src/flask/app.py",
+        "docs/patterns/fileuploads.rst",
+        "docs/appcontext.rst",
+        "docs/quickstart.rst",
+        "src/flask/signals.py",
+        "src/flask/ctx.py",
+        "docs/lifecycle.rst",
+        "docs/api.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q47",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/testing.py",
+        "docs/cli.rst",
+        "src/flask/blueprints.py",
+        "src/flask/app.py",
+        "CHANGES.rst",
+        "docs/testing.rst",
+        "docs/quickstart.rst",
+        "tests/test_apps/cliapp/inner1/inner2/flask.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q48",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "src/flask/sessions.py",
+        "docs/tutorial/database.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "CHANGES.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/tutorial/layout.rst",
+        "docs/lifecycle.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q49",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "src/flask/json/provider.py",
+        "src/flask/json/tag.py",
+        "src/flask/sansio/app.py",
+        "CHANGES.rst",
+        "docs/api.rst",
+        "src/flask/json/__init__.py",
+        "docs/patterns/javascript.rst",
+        "tests/test_json.py",
+        "docs/testing.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q50",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/helpers.py",
+        "docs/patterns/fileuploads.rst",
+        "CHANGES.rst",
+        "src/flask/app.py",
+        "src/flask/blueprints.py",
+        "docs/patterns/favicon.rst",
+        "docs/testing.rst",
+        "docs/web-security.rst",
+        "src/flask/cli.py",
+        "src/flask/config.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q51",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "src/flask/sansio/README.md",
+        "README.md",
+        "src/flask/app.py",
+        "docs/cli.rst",
+        "docs/blueprints.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/helpers.py",
+        "docs/extensions.rst",
+        "src/flask/cli.py",
+        "docs/patterns/fileuploads.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q52",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "docs/patterns/fileuploads.rst",
+        "src/flask/helpers.py",
+        "docs/patterns/javascript.rst",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/api.rst",
+        "src/flask/cli.py",
+        "docs/cli.rst",
+        "docs/tutorial/blog.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q53",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "docs/cli.rst",
+        "src/flask/cli.py",
+        ".github/workflows/publish.yaml",
+        "src/flask/helpers.py",
+        ".github/workflows/tests.yaml",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/fileuploads.rst",
+        "src/flask/config.py",
+        "pyproject.toml",
+        ".github/workflows/pre-commit.yaml"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q54",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/conf.py",
+        "docs/make.bat",
+        "pyproject.toml",
+        "src/flask/config.py",
+        "src/flask/cli.py",
+        "docs/config.rst",
+        "docs/tutorial/layout.rst",
+        "docs/cli.rst",
+        "docs/patterns/templateinheritance.rst",
+        ".readthedocs.yaml"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q55",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "src/flask/helpers.py",
+        "src/flask/logging.py",
+        "docs/tutorial/factory.rst",
+        "docs/tutorial/blog.rst",
+        "docs/tutorial/database.rst",
+        "src/flask/__init__.py",
+        "docs/cli.rst",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q56",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/app.py",
+        "src/flask/cli.py",
+        "src/flask/helpers.py",
+        "src/flask/views.py",
+        "src/flask/__main__.py",
+        "src/flask/ctx.py",
+        "src/flask/typing.py",
+        "src/flask/config.py",
+        "src/flask/wrappers.py",
+        "src/flask/sessions.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q57",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/cli.rst",
+        "src/flask/helpers.py",
+        "docs/tutorial/layout.rst",
+        "src/flask/cli.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "docs/patterns/urlprocessors.rst",
+        "docs/patterns/viewdecorators.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q58",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "docs/tutorial/factory.rst",
+        "docs/patterns/packages.rst",
+        "docs/config.rst",
+        "docs/patterns/appfactories.rst",
+        "src/flask/config.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py",
+        "docs/tutorial/layout.rst",
+        "docs/quickstart.rst",
+        "docs/deploying/uwsgi.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q59",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/config.py",
+        "docs/config.rst",
+        "docs/patterns/packages.rst",
+        "docs/api.rst",
+        "CHANGES.rst",
+        "docs/quickstart.rst",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "docs/patterns/celery.rst",
+        "src/flask/sansio/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q60",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/config.rst",
+        "src/flask/config.py",
+        "src/flask/app.py",
+        "src/flask/sessions.py",
+        "src/flask/cli.py",
+        "src/flask/wrappers.py",
+        "src/flask/helpers.py",
+        "src/flask/blueprints.py",
+        "src/flask/sansio/app.py",
+        "docs/patterns/appfactories.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q61",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 61,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/api.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "docs/blueprints.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/patterns/requestchecksum.rst",
+        "src/flask/sessions.py",
+        "docs/tutorial/blog.rst",
+        "docs/tutorial/static.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q62",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "docs/tutorial/factory.rst",
+        "src/flask/config.py",
+        "src/flask/sansio/app.py",
+        "docs/patterns/lazyloading.rst",
+        "docs/lifecycle.rst",
+        "docs/tutorial/views.rst",
+        "CHANGES.rst",
+        "src/flask/app.py",
+        "docs/cli.rst",
+        "docs/extensiondev.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q63",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "src/flask/cli.py",
+        "src/flask/helpers.py",
+        "src/flask/app.py",
+        "src/flask/config.py",
+        "src/flask/testing.py",
+        "docs/cli.rst",
+        "CHANGES.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q64",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.715616,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/deploying/mod_wsgi.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/blueprints.py",
+        "docs/lifecycle.rst",
+        "src/flask/sansio/README.md",
+        "docs/quickstart.rst",
+        "docs/deploying/uwsgi.rst",
+        "docs/design.rst",
+        "src/flask/app.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q65",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.315465,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "CHANGES.rst",
+        "pyproject.toml",
+        "docs/shell.rst",
+        "docs/signals.rst",
+        "docs/cli.rst",
+        "src/flask/app.py",
+        "docs/api.rst",
+        "src/flask/signals.py",
+        "docs/quickstart.rst",
+        "docs/reqcontext.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q66",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "docs/tutorial/database.rst",
+        "docs/cli.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "CHANGES.rst",
+        "src/flask/helpers.py",
+        "docs/appcontext.rst",
+        "src/flask/app.py",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "docs/signals.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q67",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 73,
+      "top_paths": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "docs/appcontext.rst",
+        "docs/reqcontext.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/globals.py",
+        "docs/shell.rst",
+        "docs/patterns/fileuploads.rst",
+        "src/flask/helpers.py",
+        "docs/extensiondev.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q68",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.430677,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/errorhandling.rst",
+        "docs/testing.rst",
+        "src/flask/wrappers.py",
+        "src/flask/helpers.py",
+        "src/flask/testing.py",
+        "src/flask/cli.py",
+        "docs/lifecycle.rst",
+        "docs/quickstart.rst",
+        "docs/design.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q69",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 65,
+      "top_paths": [
+        "src/flask/views.py",
+        "docs/views.rst",
+        "docs/tutorial/views.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/extensiondev.rst",
+        "docs/async-await.rst",
+        "docs/patterns/lazyloading.rst",
+        "docs/api.rst",
+        "src/flask/app.py",
+        "tests/test_views.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q70",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/quickstart.rst",
+        "src/flask/templating.py",
+        "docs/tutorial/templates.rst",
+        "docs/api.rst",
+        "docs/patterns/streaming.rst",
+        "docs/templating.rst",
+        "docs/patterns/templateinheritance.rst",
+        "docs/tutorial/views.rst",
+        "docs/errorhandling.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q71",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.333333,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/patterns/urlprocessors.rst",
+        "docs/quickstart.rst",
+        "docs/blueprints.rst",
+        "src/flask/app.py",
+        "CHANGES.rst",
+        "docs/tutorial/blog.rst",
+        "src/flask/helpers.py",
+        "src/flask/sansio/app.py",
+        "docs/api.rst",
+        "src/flask/sansio/scaffold.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q72",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.430677,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/testing.rst",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "src/flask/helpers.py",
+        "docs/tutorial/tests.rst",
+        "src/flask/wrappers.py",
+        "src/flask/json/provider.py",
+        "docs/api.rst",
+        "src/flask/ctx.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q73",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "CHANGES.rst",
+        "src/flask/helpers.py",
+        "src/flask/app.py",
+        "src/flask/blueprints.py",
+        "docs/patterns/fileuploads.rst",
+        "docs/config.rst",
+        "docs/testing.rst",
+        "docs/api.rst",
+        "docs/tutorial/layout.rst",
+        "docs/signals.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q74",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.356207,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "CHANGES.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/blog.rst",
+        "docs/api.rst",
+        "src/flask/sansio/app.py",
+        "src/flask/helpers.py",
+        "docs/patterns/viewdecorators.rst",
+        "docs/testing.rst",
+        "docs/tutorial/layout.rst",
+        "docs/tutorial/tests.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q75",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "CHANGES.rst",
+        "src/flask/sessions.py",
+        "docs/quickstart.rst",
+        "docs/cli.rst",
+        "src/flask/globals.py",
+        "docs/testing.rst",
+        "docs/reqcontext.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/logging.py",
+        "docs/appcontext.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q76",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/helpers.py",
+        "src/flask/signals.py",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "docs/api.rst",
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/cli.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q77",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "docs/cli.rst",
+        "docs/tutorial/index.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/config.py",
+        "src/flask/cli.py",
+        "docs/tutorial/views.rst",
+        "docs/patterns/flashing.rst",
+        "docs/tutorial/static.rst",
+        "docs/debugging.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q78",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 56,
+      "top_paths": [
+        "docs/patterns/flashing.rst",
+        "src/flask/helpers.py",
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "docs/api.rst",
+        "docs/tutorial/templates.rst",
+        "docs/templating.rst",
+        "docs/tutorial/blog.rst",
+        "src/flask/__init__.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q79",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 68,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "docs/tutorial/tests.rst",
+        "src/flask/debughelpers.py",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/tutorial/views.rst",
+        "src/flask/wrappers.py",
+        "docs/cli.rst",
+        "src/flask/json/tag.py",
+        "docs/patterns/flashing.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q80",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 0.760188,
+      "elapsed_ms": 61,
+      "top_paths": [
+        "src/flask/app.py",
+        "docs/api.rst",
+        "src/flask/wrappers.py",
+        "CHANGES.rst",
+        "docs/lifecycle.rst",
+        "docs/testing.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/reqcontext.rst",
+        "docs/tutorial/layout.rst",
+        "docs/config.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q81",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "CHANGES.rst",
+        "src/flask/app.py",
+        "docs/quickstart.rst",
+        "src/flask/sansio/app.py",
+        "docs/config.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/tutorial/layout.rst",
+        "docs/cli.rst",
+        "docs/api.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q82",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "src/flask/helpers.py",
+        "docs/quickstart.rst",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/wrappers.py",
+        "docs/tutorial/blog.rst",
+        "src/flask/sansio/app.py",
+        "docs/tutorial/layout.rst",
+        "CHANGES.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q83",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.5,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/errorhandling.rst",
+        "docs/quickstart.rst",
+        "src/flask/sansio/scaffold.py",
+        "docs/lifecycle.rst",
+        "CHANGES.rst",
+        "docs/cli.rst",
+        "docs/blueprints.rst",
+        "src/flask/sansio/blueprints.py",
+        "docs/tutorial/layout.rst",
+        "tests/test_user_error_handler.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q84",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "src/flask/app.py",
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "src/flask/sansio/app.py",
+        "docs/quickstart.rst",
+        "docs/errorhandling.rst",
+        "docs/tutorial/layout.rst",
+        "CHANGES.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/shell.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q85",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/tutorial/tests.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/flashing.rst",
+        "docs/cli.rst",
+        "docs/api.rst",
+        "docs/reqcontext.rst",
+        "docs/testing.rst",
+        "docs/patterns/appfactories.rst",
+        "docs/config.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q86",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.386853,
+      "elapsed_ms": 61,
+      "top_paths": [
+        "docs/tutorial/tests.rst",
+        "CHANGES.rst",
+        "src/flask/cli.py",
+        "docs/quickstart.rst",
+        "src/flask/debughelpers.py",
+        "docs/testing.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/json/tag.py",
+        "docs/reqcontext.rst",
+        "src/flask/ctx.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q87",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 55,
+      "top_paths": [
+        "docs/api.rst",
+        "docs/quickstart.rst",
+        "src/flask/cli.py",
+        "docs/patterns/packages.rst",
+        "CHANGES.rst",
+        "src/flask/ctx.py",
+        "docs/patterns/javascript.rst",
+        "src/flask/views.py",
+        "docs/cli.rst",
+        "docs/extensions.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q88",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "src/flask/ctx.py",
+        "docs/shell.rst",
+        "CHANGES.rst",
+        "docs/cli.rst",
+        "src/flask/app.py",
+        "docs/tutorial/layout.rst",
+        "docs/patterns/urlprocessors.rst",
+        "docs/reqcontext.rst",
+        "docs/appcontext.rst",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q89",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.333333,
+      "elapsed_ms": 70,
+      "top_paths": [
+        "docs/appcontext.rst",
+        "CHANGES.rst",
+        "docs/reqcontext.rst",
+        "docs/quickstart.rst",
+        "src/flask/cli.py",
+        "docs/testing.rst",
+        "src/flask/globals.py",
+        "docs/cli.rst",
+        "src/flask/ctx.py",
+        "docs/tutorial/layout.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q90",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 63,
+      "top_paths": [
+        "src/flask/helpers.py",
+        "src/flask/wrappers.py",
+        "CHANGES.rst",
+        "src/flask/testing.py",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "docs/tutorial/tests.rst",
+        "docs/testing.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q91",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/sansio/README.md",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/blueprints.py",
+        "docs/quickstart.rst",
+        "docs/cli.rst",
+        "docs/views.rst",
+        "docs/tutorial/layout.rst",
+        "src/flask/blueprints.py",
+        "docs/blueprints.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q92",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.63093,
+      "elapsed_ms": 59,
+      "top_paths": [
+        "docs/deploying/mod_wsgi.rst",
+        "src/flask/app.py",
+        "docs/lifecycle.rst",
+        "docs/quickstart.rst",
+        "docs/design.rst",
+        "docs/deploying/asgi.rst",
+        "docs/deploying/uwsgi.rst",
+        "src/flask/cli.py",
+        "docs/deploying/index.rst",
+        "docs/patterns/appdispatch.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q93",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 0.859719,
+      "elapsed_ms": 60,
+      "top_paths": [
+        "src/flask/sansio/blueprints.py",
+        "src/flask/blueprints.py",
+        "src/flask/sansio/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/README.md",
+        "docs/blueprints.rst",
+        "docs/tutorial/layout.rst",
+        "docs/testing.rst",
+        "CHANGES.rst",
+        "src/flask/helpers.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q94",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "CHANGES.rst",
+        "pyproject.toml",
+        "docs/tutorial/layout.rst",
+        "src/flask/config.py",
+        "docs/cli.rst",
+        "docs/tutorial/tests.rst",
+        "docs/testing.rst",
+        "docs/tutorial/next.rst",
+        "docs/conf.py"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q95",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "docs/views.rst",
+        "docs/quickstart.rst",
+        "pyproject.toml",
+        "docs/tutorial/tests.rst",
+        "CHANGES.rst",
+        "docs/tutorial/layout.rst",
+        "docs/testing.rst",
+        "docs/deploying/apache-httpd.rst",
+        "docs/cli.rst",
+        "docs/deploying/nginx.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q96",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 57,
+      "top_paths": [
+        "docs/patterns/sqlalchemy.rst",
+        "docs/patterns/sqlite3.rst",
+        "docs/tutorial/database.rst",
+        "docs/tutorial/layout.rst",
+        "docs/extensiondev.rst",
+        "docs/patterns/wtforms.rst",
+        "docs/tutorial/tests.rst",
+        "docs/quickstart.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q97",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 58,
+      "top_paths": [
+        "docs/quickstart.rst",
+        "docs/cli.rst",
+        "docs/tutorial/layout.rst",
+        "docs/api.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/patterns/packages.rst",
+        "docs/patterns/lazyloading.rst",
+        "docs/tutorial/blog.rst",
+        "CHANGES.rst",
+        "docs/testing.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q98",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "docs/patterns/celery.rst",
+        "docs/tutorial/tests.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "CHANGES.rst",
+        "examples/celery/make_celery.py",
+        "docs/errorhandling.rst",
+        "examples/celery/README.md",
+        "docs/patterns/viewdecorators.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q99",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 62,
+      "top_paths": [
+        "docs/patterns/celery.rst",
+        "CHANGES.rst",
+        "src/flask/cli.py",
+        "docs/cli.rst",
+        "src/flask/testing.py",
+        "src/flask/app.py",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "docs/testing.rst",
+        "docs/api.rst"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q100",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.0,
+      "elapsed_ms": 65,
+      "top_paths": [
+        "docs/patterns/javascript.rst",
+        "docs/patterns/jquery.rst",
+        "docs/quickstart.rst",
+        "docs/tutorial/layout.rst",
+        "docs/tutorial/tests.rst",
+        "CHANGES.rst",
+        "docs/patterns/viewdecorators.rst",
+        "docs/testing.rst",
+        "docs/patterns/deferredcallbacks.rst",
+        "docs/lifecycle.rst"
+      ],
+      "error": null
+    }
+  ],
+  "total": 77.96303700000003,
+  "top1": 30,
+  "ndcgMean": 0.47963037,
+  "elapsedMs": {
+    "p50": 59,
+    "p90": 63
+  }
+}
