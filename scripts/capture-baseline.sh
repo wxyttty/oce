@@ -40,7 +40,7 @@ fetch_admin /admin/credentials/runtime embedding-runtime.json
 run_case () {
   local repo="$1" queries="$2" label="$3"
   echo
-  echo "== 评测 $label（首次全量上传）=="
+  echo "== 评测 ${label}（首次全量上传）=="
   ( cd "$BENCH_DIR" && \
     API_KEY="$API_KEY_ARG" uv run python scripts/run_retrieval_eval.py \
       --base-url "$BASE_URL" \
