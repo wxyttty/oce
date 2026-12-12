@@ -51,6 +51,7 @@ const version = ref(null);
 const stats = ref(null);
 const queue = ref(null);
 const credentials = ref([]);
+const embeddingRuntime = ref(null);
 const activity = ref([]);
 const activeReportTab = ref("overview");
 const reportWindow = ref(24);
@@ -467,6 +468,7 @@ async function connect(form = connectForm) {
     resetReports();
     version.value = nextVersion;
     credentials.value = credentialResponse?.credentials || [];
+    embeddingRuntime.value = await api.value.embeddingRuntime().catch(() => null);
     Object.assign(settingsForm, { url, key, remember: form.remember });
     saveConnection();
     screen.value = "workspace";
@@ -508,6 +510,7 @@ function disconnect() {
   stats.value = null;
   queue.value = null;
   credentials.value = [];
+  embeddingRuntime.value = null;
   resetReports();
   screen.value = "connect";
 }
@@ -675,7 +678,8 @@ async function reloadCredentials() {
     const result = await api.value.reloadCredentials();
     await refreshData();
     record(t("refreshed"));
-    ElMessage.success(`${t("refreshed")} · ${result.pool_size || 0}`);
+    const source = result.source === "database" ? t("sourceDatabase") : t("sourceEnv");
+    ElMessage.success(`${t("refreshed")} · ${source} · ${result.model || ""}`.trim());
   } catch (error) {
     ElMessage.error(humanError(error));
   } finally {
@@ -1243,6 +1247,15 @@ onMounted(() => {
                 >
               </div>
             </div>
+            <el-alert
+              v-if="embeddingRuntime"
+              class="source-alert"
+              :type="embeddingRuntime.source === 'database' ? 'success' : 'info'"
+              :closable="false"
+              show-icon
+              :title="`${$t('embeddingSource')}: ${embeddingRuntime.source === 'database' ? $t('sourceDatabase') : $t('sourceEnv')}`"
+              :description="`${embeddingRuntime.model} · ${embeddingRuntime.dimensions}d · ${embeddingRuntime.endpoint}${embeddingRuntime.source === 'env' ? ' · ' + $t('sourceHint') : ''}`"
+            />
             <el-card class="table-card" shadow="never"
               ><div class="table-toolbar">
                 <el-input

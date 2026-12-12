@@ -136,6 +136,7 @@ pub fn router(state: AppState) -> Router {
             post(admin_duplicate_credential),
         )
         .route("/admin/credentials/reload", post(admin_reload_credentials))
+        .route("/admin/credentials/runtime", get(admin_embedding_runtime))
         .route("/admin/queue", get(admin_queue_status))
         .route("/admin/queue/reset", post(admin_queue_reset))
         .route("/admin/queue/requeue-stale", post(admin_requeue_stale))
@@ -484,10 +485,14 @@ async fn admin_reload_credentials(
 ) -> ApiResult<ReloadCredentialsResponse> {
     verify_admin_key(&headers, &state)?;
     let (reloaded, pool_size, reason) = state.container.reload_credentials().await;
+    let runtime = embedding_runtime(&state).await?;
     Ok(Json(ReloadCredentialsResponse {
         reloaded,
         pool_size,
         reason,
+        source: Some(runtime.source),
+        model: Some(runtime.model),
+        dimensions: Some(runtime.dimensions),
     }))
 }
 
@@ -823,4 +828,35 @@ fn admin_ui_dir() -> PathBuf {
         .map(PathBuf::from)
         .find(|dir| dir.join("index.html").is_file())
         .unwrap_or_else(|| PathBuf::from("admin/dist"))
+}
+
+/// 当前嵌入运行时来源。数据库凭据优先，查不到即环境变量回落。
+async fn embedding_runtime(state: &AppState) -> Result<EmbeddingRuntimeResponse, Response> {
+    let settings = &state.container.settings;
+    let credentials = state
+        .container
+        .credential_admin
+        .list()
+        .await
+        .map_err(|e| error_response(&e))?;
+    let active = credentials
+        .iter()
+        .filter(|c| c.kind == "embed" && c.status == "active")
+        .count();
+    let from_db = active > 0;
+    Ok(EmbeddingRuntimeResponse {
+        source: if from_db { "database" } else { "env" }.into(),
+        model: settings.embedding.model.clone(),
+        dimensions: state.container.vector_dim as i64,
+        endpoint: settings.embedding.endpoint.clone(),
+        credential_count: active,
+    })
+}
+
+async fn admin_embedding_runtime(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> ApiResult<EmbeddingRuntimeResponse> {
+    verify_admin_key(&headers, &state)?;
+    Ok(Json(embedding_runtime(&state).await?))
 }

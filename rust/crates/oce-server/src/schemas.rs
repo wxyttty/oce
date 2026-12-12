@@ -54,6 +54,13 @@ pub struct ReloadCredentialsResponse {
     pub pool_size: usize,
     #[serde(default)]
     pub reason: Option<String>,
+    /// 生效来源：database（model_credentials）| env（EMBED_* 回落）
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub model: Option<String>,
+    #[serde(default)]
+    pub dimensions: Option<i64>,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -333,4 +340,15 @@ pub struct ResourceSnapshotResponse {
     pub disk_free_bytes: u64,
     pub disk_total_bytes: u64,
     pub disk_data_bytes: u64,
+}
+
+/// 嵌入运行时状态：管理面板据此区分「数据库凭据」与「环境变量回落」。
+#[derive(Debug, Serialize)]
+pub struct EmbeddingRuntimeResponse {
+    pub source: String,
+    pub model: String,
+    pub dimensions: i64,
+    pub endpoint: String,
+    /// model_credentials 表中 kind=embed 且 status=active 的行数
+    pub credential_count: usize,
 }

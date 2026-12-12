@@ -25,6 +25,7 @@ export class OCEApi {
   queue() { return this.request("/admin/queue"); }
   credentials() { return this.request("/admin/credentials"); }
   reloadCredentials() { return this.request("/admin/credentials/reload", { method: "POST" }); }
+  embeddingRuntime() { return this.request("/admin/credentials/runtime"); }
   createCredential(payload) { return this.request("/admin/credentials", { method: "POST", body: JSON.stringify(payload) }); }
   updateCredential(id, payload) { return this.request(`/admin/credentials/${id}`, { method: "PATCH", body: JSON.stringify(payload) }); }
   deleteCredential(id) { return this.request(`/admin/credentials/${id}`, { method: "DELETE" }); }
