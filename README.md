@@ -15,6 +15,8 @@ docker compose -f ../docker-compose.service.yml up -d postgres redis  # 镜像�
 ../target/release/oce serve --data-dir ~/.oce/data --host 127.0.0.1 --port 8986
 ```
 
+镜像使用 `pgvector/pgvector:1.0.0-pg19`；PostgreSQL 18+ 起数据卷挂在 `/var/lib/postgresql`（`PGDATA=/var/lib/postgresql/19/docker`），不要再用旧的 `/var/lib/postgresql/data`。
+
 `oce init` 默认生成服务模式 `.env`；`oce serve` 只加载 `.env`，不再推导 SQLite/TriviumDB 路径。
 
 ## 代码结构

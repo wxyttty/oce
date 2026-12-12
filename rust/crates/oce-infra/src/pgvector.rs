@@ -19,7 +19,8 @@
 //! 已知弱项：HNSW 先 ANN 后过滤会欠返回。缓解：
 //! - 每次检索按 LIMIT 抬高 `hnsw.ef_search`（默认 40 不随 LIMIT 扩容，
 //!   不设则要 360 行只回约 40 行）
-//! - 扩展 ≥ 0.8.0 时打开 `hnsw.iterative_scan = relaxed_order`
+//! - 扩展 ≥ 0.8.0 时打开 `hnsw.iterative_scan = relaxed_order`（1.0 起该行为默认开启，
+//!   显式设置兼容旧版本）
 //! - blob_name btree 支持过滤下推
 
 use async_trait::async_trait;

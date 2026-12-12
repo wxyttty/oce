@@ -73,5 +73,5 @@ uv run python scripts/run_retrieval_eval.py --repo-root <repo> --queries benchma
 ## 运行环境
 
 - Rust 1.85+。
-- `docker-compose.service.yml` 提供服务模式依赖：PostgreSQL 19 + pgvector 1.0.0（镜像 `pgvector/pgvector:1.0.0-pg19`）与 Redis。PG19 数据目录与 PG16 不兼容，升级须重建 `postgres_data` 卷。
+- `docker-compose.service.yml` 提供服务模式依赖：PostgreSQL 19 + pgvector 1.0.0（镜像 `pgvector/pgvector:1.0.0-pg19`）与 Redis。PG19 数据目录与 PG16 不兼容，升级须重建 `postgres_data` 卷。PG18+ 镜像的卷挂载点是 `/var/lib/postgresql`（`PGDATA=/var/lib/postgresql/19/docker`），不是 `/var/lib/postgresql/data`。
 - 评测数据集位于 `../oce-benchmark/benchmarks/`，结果写入其 `results/`（Git 忽略）。

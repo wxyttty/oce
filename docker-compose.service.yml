@@ -48,7 +48,7 @@ services:
       POSTGRES_USER: oce
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oce_dev}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U oce -d oce"]
       interval: 5s
