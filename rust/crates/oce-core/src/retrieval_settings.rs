@@ -1,6 +1,16 @@
 //! 检索配置值对象（对应 Python `RetrievalSettings`）。
 //! 环境变量解析在 infra 层完成；core 只持有值。
 
+/// 意图分类后端。启发式永远可用；llm 是 chat 补全；systemone 是
+/// decision 模型（d3.1-nano 一类，choice 问题，不出文本）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum IntentBackend {
+    #[default]
+    Heuristic,
+    Llm,
+    SystemOne,
+}
+
 /// 检索配置。
 #[derive(Debug, Clone)]
 pub struct RetrievalSettings {
@@ -114,6 +124,8 @@ pub struct RetrievalSettings {
     /// 文件饱和衰减（`RETRIEVAL_FILE_SATURATION_DECAY`，默认 1=关）。
     /// 文件内第 n 个片段分数乘 decay^n；取值 (0,1) 才生效。
     pub file_saturation_decay: f32,
+    /// 意图分类后端（`RETRIEVAL_INTENT_BACKEND`：heuristic/llm/systemone）。
+    pub intent_backend: IntentBackend,
     /// 意图分类单次超时（`RETRIEVAL_INTENT_TIMEOUT_SECONDS`，默认 5s）。
     /// 超时回退启发式，避免本地小模型把整次检索拖住。
     pub intent_timeout_seconds: f64,
@@ -147,7 +159,8 @@ impl Default for RetrievalSettings {
             overlap_threshold: 0.6,
             query_rewrite_enabled: false,
             path_boost_weight: 0.5,
-            intent_classification_enabled: true,
+            // 默认启发式：聊天式 LLM 分类会随每次检索同步调用，曾把整次评测挂住。
+            intent_classification_enabled: false,
             related_symbols_enabled: false,
             rerank_cutoff_enabled: false,
             broad_mode_enabled: false,
@@ -168,6 +181,7 @@ impl Default for RetrievalSettings {
             file_coherence_weight: 0.0,
             stem_boost_weight: 0.0,
             file_saturation_decay: 1.0,
+            intent_backend: IntentBackend::Heuristic,
             intent_timeout_seconds: 5.0,
         }
     }

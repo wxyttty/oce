@@ -5,7 +5,7 @@
 use oce_core::chunk::Chunker;
 use oce_core::indexing::{EmbeddingGate, IndexingPipeline};
 use oce_core::retrieval::RetrievalPipeline;
-use oce_core::retrieval_settings::RetrievalSettings;
+use oce_core::retrieval_settings::{IntentBackend, RetrievalSettings};
 use oce_core::search::{
     IntentClassifier, LlmReranker, QueryRewriter, Reranker, SearchHit, SearchStore,
 };
@@ -625,6 +625,37 @@ impl IntentClassifier for IntentClassifierImpl {
     }
 }
 
+/// 意图分类走 System One choice 问题（d3.1-nano 一类 decision 模型）。
+struct SystemOneIntentClassifier {
+    client: Arc<oce_infra::systemone::SystemOneClient>,
+}
+
+const SYSTEMONE_INTENT_INSTRUCTIONS: &str = "Classify the intent of this code-search query. Choose exactly one label. A concrete code symbol takes priority over filenames; single-point API usage is R, multi-step flow is C.";
+
+const SYSTEMONE_INTENT_CRITERIA: [(&str, &str); 7] = [
+    ("S", "The query names a concrete code symbol (function, class or constant; backticks, snake_case, CamelCase or :: path) and asks where it is defined, what it registers or contains, or in which files it is used."),
+    ("C", "The query asks for a full call chain, from X to Y, a call path, how something is triggered, a front-to-backend flow, or multi-step usage."),
+    ("R", "The query asks how to call or use an API, or for a single-point usage location, without flow words."),
+    ("P", "The query asks for a file, directory, configuration or manifest location; filenames and extensions are strong signals."),
+    ("F", "The query describes a behavior or feature and asks where the logic is implemented, without naming a concrete symbol or file."),
+    ("O", "The query asks for architecture, mechanism, scheduling, event handling, state management, or cross-language global structure."),
+    ("M", "The query combines several conditions (and, as well as, plus) that require multiple changes or lookups."),
+];
+
+#[async_trait::async_trait]
+impl IntentClassifier for SystemOneIntentClassifier {
+    async fn classify(
+        &self,
+        query: &str,
+    ) -> oce_core::error::OceResult<oce_core::strategy::LlmIntent> {
+        let outcome = self
+            .client
+            .choose(query, SYSTEMONE_INTENT_INSTRUCTIONS, &SYSTEMONE_INTENT_CRITERIA)
+            .await?;
+        Ok(oce_core::strategy::LlmIntent::from_label(&outcome.choice))
+    }
+}
+
 /// 容器：进程级 composition root（服务模式）。
 pub struct Container {
     pub settings: Settings,
@@ -911,11 +942,40 @@ impl Container {
                 }) as Arc<dyn QueryRewriter>);
             }
             if settings.retrieval.inner.intent_classification_enabled {
-                let client = make_client("intent", settings.llm.model.clone());
-                pipeline.intent_classifier = Some(Arc::new(IntentClassifierImpl {
-                    client,
-                    model: settings.llm.model.clone(),
-                }) as Arc<dyn IntentClassifier>);
+                match settings.retrieval.inner.intent_backend {
+                    IntentBackend::Llm => {
+                        let client = make_client("intent", settings.llm.model.clone());
+                        pipeline.intent_classifier = Some(Arc::new(IntentClassifierImpl {
+                            client,
+                            model: settings.llm.model.clone(),
+                        }) as Arc<dyn IntentClassifier>);
+                    }
+                    IntentBackend::SystemOne => {
+                        let sc = &settings.llm.systemone;
+                        let key = sc
+                            .api_key
+                            .clone()
+                            .filter(|k| !k.trim().is_empty())
+                            .ok_or_else(|| {
+                                "RETRIEVAL_INTENT_BACKEND=systemone 但 SYSTEMONE_API_KEY 为空"
+                                    .to_string()
+                            })?;
+                        let client = oce_infra::systemone::SystemOneClient::new(
+                            oce_infra::systemone::SystemOneConfig {
+                                base_url: sc.base_url.clone(),
+                                api_key: key,
+                                model: sc.model.clone(),
+                                instructions: None,
+                                doc_chars: sc.doc_chars,
+                                timeout_seconds: sc.timeout_seconds,
+                            },
+                        )?;
+                        pipeline.intent_classifier = Some(Arc::new(
+                            SystemOneIntentClassifier { client: Arc::new(client) },
+                        ) as Arc<dyn IntentClassifier>);
+                    }
+                    IntentBackend::Heuristic => {}
+                }
             }
         }
 

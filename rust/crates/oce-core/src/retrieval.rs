@@ -16,7 +16,7 @@ use crate::search::{
     QueryRewriter, Reranker, RetrievalAudit, SearchHit, SearchStore,
 };
 use crate::selector::CoverageSelector;
-use crate::strategy::{get_strategy, LlmIntent};
+use crate::strategy::get_strategy;
 use async_trait::async_trait;
 use regex::Regex;
 use std::collections::{HashMap, HashSet};

@@ -354,6 +354,16 @@ impl RetrievalEnvSettings {
             "RETRIEVAL_INTENT_TIMEOUT_SECONDS",
             inner.intent_timeout_seconds,
         );
+        inner.intent_backend = match var("RETRIEVAL_INTENT_BACKEND")
+            .unwrap_or_default()
+            .trim()
+            .to_lowercase()
+            .as_str()
+        {
+            "llm" => oce_core::retrieval_settings::IntentBackend::Llm,
+            "systemone" => oce_core::retrieval_settings::IntentBackend::SystemOne,
+            _ => oce_core::retrieval_settings::IntentBackend::Heuristic,
+        };
         Self {
             inner,
             // 回落链：显式 RETRIEVAL_QUERY_REWRITE_MODEL > LLM_MODEL > 内置默认。

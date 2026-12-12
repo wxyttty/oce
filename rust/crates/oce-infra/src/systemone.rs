@@ -100,6 +100,15 @@ pub struct JudgeCandidate {
     pub text: String,
 }
 
+/// choice 问题的结果：选中项、各选项概率、置信度。
+#[derive(Debug, Clone, Default)]
+pub struct ChoiceOutcome {
+    pub choice: String,
+    pub probabilities: HashMap<String, f64>,
+    pub confidence: f64,
+    pub input_tokens: u64,
+}
+
 /// 判定结果。
 #[derive(Debug, Clone, Default)]
 pub struct JudgeOutcome {
@@ -171,6 +180,46 @@ impl SystemOneClient {
         batch: &[JudgeCandidate],
     ) -> OceResult<JudgeOutcome> {
         let body = self.build_request(query, batch);
+        let text = self.post_raw(body).await?;
+        parse_response(&text, batch)
+    }
+
+    /// 一次 choice 问题：用于意图分类等固定选项判定。
+    ///
+    /// 与 judge 的 noul 不同，choice 返回选中项与每个选项的概率；
+    /// 概率同样只用于比较，不当阈值用（见模块注释）。
+    pub async fn choose(
+        &self,
+        state: &str,
+        instructions: &str,
+        criteria: &[(&str, &str)],
+    ) -> OceResult<ChoiceOutcome> {
+        if criteria.is_empty() {
+            return Err(OceError::new("System One choice: criteria 为空", "LlmError"));
+        }
+        let mut options = serde_json::Map::new();
+        for (key, description) in criteria {
+            options.insert((*key).to_string(), Value::String((*description).to_string()));
+        }
+        let body = json!({
+            "state": state,
+            "model": self.cfg.model,
+            "questions": {
+                "intent": {
+                    "type": "choice",
+                    "instructions": clip(instructions, MAX_INSTRUCTIONS_CHARS),
+                    "criteria": options,
+                }
+            },
+        });
+        let text = self.post_raw(body).await?;
+        let value: Value = serde_json::from_str(&text)
+            .map_err(|e| OceError::new(format!("System One 响应不是 JSON: {e}"), "LlmError"))?;
+        parse_choice(&value)
+    }
+
+    /// 发请求并返回响应体文本；非 2xx 带截断错误体。
+    async fn post_raw(&self, body: Value) -> OceResult<String> {
         let resp = self
             .http
             .post(self.cfg.endpoint())
@@ -194,7 +243,7 @@ impl SystemOneClient {
                 "LlmError",
             ));
         }
-        parse_response(&text, batch)
+        Ok(text)
     }
 
     /// 构造请求体。抽成独立方法便于单测比对线上格式。
@@ -225,6 +274,42 @@ impl SystemOneClient {
             "questions": questions,
         })
     }
+}
+
+/// 解析 choice 响应：`answers.intent.choice` 与各选项概率。
+fn parse_choice(value: &Value) -> OceResult<ChoiceOutcome> {
+    let answer = value
+        .pointer("/answers/intent")
+        .ok_or_else(|| OceError::new("System One choice: 响应缺少 answers.intent", "LlmError"))?;
+    let choice = answer
+        .get("choice")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    if choice.is_empty() {
+        return Err(OceError::new("System One choice: 响应缺少 choice", "LlmError"));
+    }
+    let probabilities = answer
+        .get("probabilities")
+        .and_then(Value::as_object)
+        .map(|map| {
+            map.iter()
+                .filter_map(|(key, value)| value.as_f64().map(|p| (key.clone(), p)))
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(ChoiceOutcome {
+        choice,
+        probabilities,
+        confidence: answer
+            .get("confidence")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0),
+        input_tokens: value
+            .pointer("/usage/input_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+    })
 }
 
 /// 解析 `answers[].noul`。
