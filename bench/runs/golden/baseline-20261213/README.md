@@ -83,3 +83,14 @@ python3 scripts/bench-csp.py --benchmark-dir ../oce-benchmark \
   --queries ../oce-benchmark/benchmarks/flask-retrieval-benchmark.jsonl \
   --index /tmp/csp-idx --output out.md --json-output out.json
 ```
+## 实验记录
+
+| 实验 | 变量 | flask 总分 | Top-1 | nDCG | 结论 |
+|---|---|---:|---:|---:|---|
+| 基线 | 默认值 | 164.78 | 78% | 0.868 | — |
+| 边际覆盖 | `RETRIEVAL_MARGINAL_COVERAGE_ENABLED=true` | 162.92 | 78% | 0.849 | 回退：net -1.86 |
+
+边际覆盖单开的分项变化：`architecture_understanding` +1.04、`cross_language` +1.12，
+但 `configuration_lookup` -3.03（Top-1 8→6）、`file_exact_match` -0.5，净负。
+结论：默认关闭保持；若要利用它对 cross_language 的正收益，需要按意图/类别限定范围，
+而不是全局打开。
