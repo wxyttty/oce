@@ -1,5 +1,5 @@
-//! 进程级 composition root。与 Python `application/container.py` 对齐：
-//! 装配存储（SQLite + TriviumDB）、嵌入器（凭据解析）、切块器、检索管线、监控。
+//! 进程级 composition root：装配 PostgreSQL 元数据、Redis 队列、向量后端、
+//! 嵌入器（凭据解析）、切块器、检索管线与监控。
 //! API router 不编排业务流程，只消费本层暴露的 `RetrievalApplication`。
 
 use oce_core::chunk::Chunker;
@@ -7,15 +7,10 @@ use oce_core::indexing::{EmbeddingGate, IndexingPipeline};
 use oce_core::retrieval::RetrievalPipeline;
 use oce_core::retrieval_settings::RetrievalSettings;
 use oce_core::search::{
-    IntentClassifier, LlmReranker, PathSearchStore, QueryRewriter, Reranker, SearchHit, SearchStore,
+    IntentClassifier, LlmReranker, QueryRewriter, Reranker, SearchHit, SearchStore,
 };
 use oce_infra::credentials::CredentialConfiguredReranker;
 use oce_infra::settings::Settings;
-use oce_infra::sqlite::chains::SqlChainRepository;
-use oce_infra::sqlite::credentials::SqlCredentialAdminStore;
-use oce_infra::sqlite::metrics::SqlMetricsSink;
-use oce_infra::sqlite::repos::SqlBlobRepository;
-use oce_infra::static_embed::StaticEmbedder;
 use std::sync::Arc;
 
 /// 嵌入开关（EMBED_ENABLED 的运行时快照）。
@@ -123,11 +118,19 @@ pub struct LlmRerankerImpl {
     snippet_chars: usize,
     /// 规则层文件描述注入候选描述行（与 embedding_text 同源）
     file_desc_enabled: bool,
+    /// System One 判定后端（`LLM_RERANK_BACKEND_SYSTEMONE=true` 时启用）。
+    ///
+    /// 启用后 `rerank` 走 per-candidate 概率判定而不是 chat 编号列表——
+    /// 前者每候选独立判定，后者让模型对整堆候选一次性排序（实测会
+    /// 只回一两个编号，见 `systemone.rs` 模块注释）。
+    systemone: Option<Arc<oce_infra::systemone::SystemOneClient>>,
 }
+
 
 /// LLM rerank / rewrite / intent 的 prompt —— 从 Python prompts.py 逐字移植（AST 提取），
 /// 含 few-shot 示例与决策树；小参数模型对 prompt 结构高度敏感，禁止意译压缩。
-const RERANK_SYSTEM_PROMPT: &str = r##"You are a code search reranker. Your only job is to order the candidate code snippets by how well they answer the query.
+/// 公开供对齐测试读取：Rust 与 Python（`prompts.py`）必须逐字一致。
+pub const RERANK_SYSTEM_PROMPT: &str = r##"You are a code search reranker. Your only job is to order the candidate code snippets by how well they answer the query.
 
 Ranking priorities (highest first):
 1. Whether the snippet body actually implements or defines what the query asks about — this outweighs how closely the path matches.
@@ -135,6 +138,13 @@ Ranking priorities (highest first):
 3. Rely on the path as the main signal only when the query is about a config file or a file location.
 4. The query may be in any language (often Chinese) while the identifiers are English — match on meaning, not on literal characters.
 5. When the query asks where a specific feature or module is implemented, the dedicated file that actually contains that logic outranks an aggregation entry point that only registers, re-exports, or forwards it (lib.rs / mod.rs / index.ts / an App or store barrel). An aggregation entry only wires the feature up; it is not the feature itself.
+
+Reject these false signals — they look relevant but are not evidence:
+- Generic shared terminology. A snippet that merely contains one of the query's words, or an unrelated utility with a similar name, is not evidence. Shared code counts only when it controls or carries the behavior the query asks about.
+- Documentation is not implementation. A code sample inside a plan, spec, README, tutorial, changelog or archived research note is not the running implementation, even when it repeats the query in detail. Rank it below real code unless the query itself asks about documentation.
+- Tests alone are not the implementation. A test that exercises the behavior is useful evidence and ranks above unrelated code, but the code under test outranks the test when the query asks how something works or where it is implemented.
+
+When the query describes a bug, a missing behavior, or a desired change, include and rank the code that currently implements or controls that behavior — do not require the snippet to already contain the fix, and do not demote real code because it currently behaves the way the user wants to change. When several snippets form one mechanism (an implementation plus its caller, or a base class plus an override), rank the one that holds the governing logic first.
 
 <example>
 <query>Where is the hook for dark mode switching?</query>
@@ -187,6 +197,38 @@ fn main() { app::run(); }
 </example>
 
 Why: 2 actually implements the initialization flow, so it ranks first; 1 only declares the module and calls it (an aggregation entry), so it ranks second; 3 is just the process entry shell, unrelated to the flow, so it ranks last.
+
+<example>
+<query>why does loading yaml config crash on empty file</query>
+<candidates>
+<candidate id="1" path="docs/design/yaml-loading.md" lines="1-12">
+# YAML loading design
+
+Planned: load the file, then parse it. Example:
+
+    let cfg = load_yaml(&path)?;
+</candidate>
+<candidate id="2" path="src/config/yaml.rs" lines="20-41">
+pub fn load_yaml(path: &Path) -> Result<Config> {
+    let text = fs::read_to_string(path)?;
+    serde_yaml::from_str(&text)
+}
+</candidate>
+<candidate id="3" path="tests/yaml_empty.rs" lines="1-9">
+#[test]
+fn empty_file_errors() {
+    assert!(load_yaml(Path::new("empty.yaml")).is_err());
+}
+</candidate>
+</candidates>
+<answer>
+2
+3
+1
+</answer>
+</example>
+
+Why: 2 is the code that actually parses the file, and it is the code the bug lives in, so it ranks first even though it does not contain a fix. 3 exercises this behavior and is real evidence, so it ranks second. 1 only repeats the query in a design document with an illustrative snippet — a code sample in a plan is not the running implementation, so it ranks last.
 
 Output only the id numbers, one per line. No explanations, no paths, code, or tags."##;
 
@@ -264,6 +306,108 @@ const PROMPT_ECHO_MARKERS: [&str; 12] = [
 ];
 const MAX_REWRITE_CHARS: usize = 80;
 
+
+/// 按文件折叠候选：同名文件只留排序最靠前的一个代表。
+fn collapse_by_path(
+    candidates: &[oce_core::search::SearchHit],
+    max: usize,
+) -> Vec<oce_core::search::SearchHit> {
+    let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for hit in candidates {
+        if out.len() >= max {
+            break;
+        }
+        if seen.insert(hit.path.as_str()) {
+            out.push(hit.clone());
+        }
+    }
+    out
+}
+
+impl LlmRerankerImpl {
+    /// System One 判定重排：每候选一个 0–1 相关概率，按概率降序。
+    ///
+    /// 未拿到判定的候选按原序追加在尾部（不编造概率）；整体失败时由调用方
+    /// 按 `LlmRerankOutcome.degraded` 处理，与 chat 路径的降级语义一致。
+    async fn rerank_systemone(
+        &self,
+        client: &oce_infra::systemone::SystemOneClient,
+        query: &str,
+        candidates: Vec<oce_core::search::SearchHit>,
+        top_k: usize,
+    ) -> oce_core::error::OceResult<oce_core::search::LlmRerankOutcome> {
+        use oce_core::search::{classify_llm_rerank_degraded, LlmRerankOutcome};
+
+        // 判定按**文件**进行，不是按 chunk。
+        //
+        // 同一文件会被切成多个 chunk，分别打分没有意义：它们内容重叠、判定结果
+        // 几乎必然接近，最后只是让同文件的 chunk 互相换位，对「哪个文件更相关」
+        // 毫无贡献，还白白多花判定调用。这里先把候选折叠成一文件一个代表
+        // （取该文件排序最靠前的 chunk），再送判定。
+        let collapsed = collapse_by_path(&candidates, self.max_candidates);
+        let pool: Vec<&oce_core::search::SearchHit> = collapsed.iter().collect();
+
+        // 送判定模型的正文带上路径：同名函数在不同文件里，路径是有效区分信号。
+        let judged = client
+            .judge(
+                query,
+                &pool
+                    .iter()
+                    .enumerate()
+                    .map(|(i, hit)| oce_infra::systemone::JudgeCandidate {
+                        ordinal: i,
+                        text: format!("{}\n\n{}", hit.path, hit.content.trim()),
+                    })
+                    .collect::<Vec<_>>(),
+            )
+            .await?;
+
+        // 有判定的按概率降序；同分时保留原序（稳定排序），避免结果抖动。
+        let mut scored: Vec<(usize, f64)> = judged
+            .probabilities
+            .iter()
+            .map(|(&i, &p)| (i, p))
+            .collect();
+        scored.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.0.cmp(&b.0))
+        });
+
+        // 输出恢复成 chunk 序列：被判定的文件按其概率顺序展开，
+        // 每个文件内部保留原来的 chunk 顺序（判定没有对文件内部排序）。
+        let mut ranked: Vec<oce_core::search::SearchHit> = Vec::new();
+        let mut emitted: std::collections::HashSet<&str> = std::collections::HashSet::new();
+        for &(i, _) in &scored {
+            let rep = pool[i];
+            let key = rep.path.as_str();
+            if !emitted.insert(key) {
+                continue;
+            }
+            for hit in candidates.iter().filter(|h| h.path == key) {
+                ranked.push(hit.clone());
+            }
+        }
+        // 未判定的文件按原序补在尾部
+        for hit in &candidates {
+            if !emitted.contains(hit.path.as_str()) {
+                ranked.push(hit.clone());
+                emitted.insert(hit.path.as_str());
+            }
+        }
+        ranked.truncate(top_k);
+
+        let returned = judged.probabilities.len().min(top_k);
+        Ok(LlmRerankOutcome {
+            ranked,
+            degraded: classify_llm_rerank_degraded(top_k, returned),
+            requested: top_k,
+            returned,
+        })
+    }
+}
+
 #[async_trait::async_trait]
 impl LlmReranker for LlmRerankerImpl {
     fn max_candidates(&self) -> usize {
@@ -285,6 +429,12 @@ impl LlmReranker for LlmRerankerImpl {
             });
         }
         let top_k = self.output_top_k.min(candidates.len());
+        // System One 判定后端：每个候选独立拿一个相关概率，按概率降序。
+        // 与 chat 编号列表路径互斥——那条路径让模型对整堆排序，
+        // 实测会只回 1-2 个编号（其余靠原序补齐）。
+        if let Some(client) = &self.systemone {
+            return self.rerank_systemone(client, query, candidates, top_k).await;
+        }
         // 与 Python _format_candidate 对齐：正文 strip 后截断、中和闭合标签、
         // 路径引号转义——候选正文若含 "</candidate" 会提前撕裂结构。
         let mut parts: Vec<String> = Vec::new();
@@ -339,12 +489,13 @@ impl LlmReranker for LlmRerankerImpl {
             serde_json::json!({"role": "system", "content": RERANK_SYSTEM_PROMPT}),
             serde_json::json!({"role": "user", "content": user}),
         ];
-        // Python 同款温度 0.1；输出上限：编号列表 ≤ 10 行 ≈ 60 token，
-        // 512 留足余量。思考模型未关思考时（端点忽略 enable_thinking）
-        // max_tokens 是第二道闸——思考烧到上限就停，不会无限生成几分钟
+        // Python 同款温度 0.1。输出本身很短（编号列表 ≤ 10 行 ≈ 60 token），
+        // 但推理模型的思考链与输出共用 max_tokens 预算：实测 512 时思考
+        // 吃掉大半、可解析编号只剩 1-2 个（rerank 退化成基本无效）。
+        // 2048 给思考留出空间；仍保留上限，避免端点忽略思考开关时无限生成。
         let response = self
             .client
-            .chat(&messages, &self.model, 0.1, Some(512))
+            .chat(&messages, &self.model, 0.1, Some(2048))
             .await?;
         // 解析：每行取首个整数（容忍 "1." / "- 1" / "[1] path" 变体），去重 + 越界丢弃
         let mut order: Vec<usize> = Vec::new();
@@ -474,238 +625,109 @@ impl IntentClassifier for IntentClassifierImpl {
     }
 }
 
-/// 容器：进程内单例装配。
+/// 容器：进程级 composition root（服务模式）。
 pub struct Container {
     pub settings: Settings,
-    /// 共享 SQLite 句柄（MCP 嵌入模式的工作区登记表复用同一连接池；PG 模式为 None）
-    pub db: Option<oce_infra::sqlite::SqlDb>,
     pub application: Arc<crate::service::RetrievalApplication>,
-    /// admin 读视角（/admin/stats）；monitoring 关闭时 None
     pub stats_reader: Option<Arc<dyn oce_core::metrics::MonitoringStatsReader>>,
     pub credential_admin: Arc<dyn oce_core::credentials::CredentialAdminStore>,
     pub embedder: Arc<oce_infra::credentials::CredentialConfiguredEmbedder>,
-    /// 实际生效的向量化提供方（static | openai）
     pub embed_provider: &'static str,
-    /// 生效的向量维度
     pub vector_dim: usize,
     pub llm_reranker: Option<Arc<LlmRerankerImpl>>,
     pub rerank_api: Option<Arc<CredentialConfiguredReranker>>,
-    /// 报表读端口（/admin/reports/*）
     pub reports: Arc<dyn oce_core::reports::ReportsStore>,
-    /// 数据目录（SQLite/TriviumDB 所在目录；storage 报表用）。SQLite 相对路径时为 None。
-    pub data_dir: Option<String>,
-    /// 资源采样器（monitoring 关闭时 None；drop 时停止）
     pub resource_sampler: Option<oce_infra::resource_sampler::ResourceSampler>,
 }
 
 impl Container {
-    /// 按配置装配全部组件。解析失败（维度不匹配、存储打不开）返回错误。
     pub async fn build(settings: Settings) -> Result<Arc<Self>, String> {
         Self::build_with_embedder(settings, None).await
     }
 
-    /// 装配（可注入自定义嵌入器：测试 / 本地模型 / benchmark 用）。
     pub async fn build_with_embedder(
         settings: Settings,
         embedder_override: Option<Arc<dyn oce_core::search::Embedder>>,
     ) -> Result<Arc<Self>, String> {
-        // 内存硬限制初始化（OCE_MEMORY_LIMIT_MB）
         oce_infra::memory_guard::init(settings.memory_limit_mb);
 
-        // ── 元数据后端分流：sqlite（个人模式）| postgres（服务模式）──
-        // 产出全部 trait 对象 + 数据目录 + MCP 用的 SQLite 句柄；reports 延后装配
-        // （SQLite 版需要 TriviumHandle 的 kind_stats 闭包，PG 版直接可用）。
-        let is_sqlite = settings.database.is_sqlite();
-        let blob_repo: Arc<dyn oce_core::indexing::BlobRepository>;
-        let chain_repo: Arc<dyn oce_core::chain::ChainRepository>;
-        let credential_store: Arc<dyn oce_core::credentials::CredentialAdminStore>;
-        let first_chunk_lookup: Arc<dyn oce_core::retrieval::FirstChunkLookup>;
-        let exact_store: Arc<dyn oce_core::search::ExactSearchStore>;
-        let file_content_lookup: Option<Arc<dyn oce_core::retrieval::FileContentLookup>>;
-        let metrics_sink: Option<Arc<dyn oce_core::metrics::MetricsSink>>;
-        let stats_reader: Option<Arc<dyn oce_core::metrics::MonitoringStatsReader>>;
-        let pg_pool: Option<sqlx::PgPool>;
-        let db: Option<oce_infra::sqlite::SqlDb>;
-        let data_dir: Option<String>;
-        // SQLite 模式的 .tdb 推导基准路径（PG 模式 TriviumDB 路径必须显式配置）
-        let sqlite_path: String;
+        let raw_url = settings.database.url.clone();
+        let url = raw_url
+            .replace("postgresql+asyncpg://", "postgres://")
+            .replace("postgresql://", "postgres://");
+        let pool = oce_infra::pg::open_pool(&url, settings.database.pool_size as u32)
+            .await
+            .map_err(|e| format!("PostgreSQL 元数据后端初始化失败: {e}"))?;
 
-        if is_sqlite {
-            sqlite_path = settings.database.sqlite_path().unwrap();
-            let sqlite = oce_infra::sqlite::SqlDb::open(&sqlite_path)?;
-            let sink = if settings.monitoring.enabled {
-                let s = Arc::new(SqlMetricsSink::new(sqlite.clone()));
-                s.clone().spawn_flush_task(settings.monitoring.flush_interval_seconds);
-                s.clone().spawn_cleanup_task(
-                    settings.monitoring.retention_days,
-                    settings.monitoring.cleanup_interval_seconds,
-                );
-                Some(s)
-            } else {
-                None
-            };
-            metrics_sink = sink
-                .as_ref()
-                .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MetricsSink>);
-            stats_reader = sink
-                .as_ref()
-                .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MonitoringStatsReader>);
-            blob_repo = Arc::new(SqlBlobRepository { db: sqlite.clone() });
-            chain_repo = Arc::new(SqlChainRepository { db: sqlite.clone() });
-            credential_store = Arc::new(SqlCredentialAdminStore { db: sqlite.clone() });
-            first_chunk_lookup = Arc::new(oce_infra::sqlite::chains::SqlFirstChunkLookup {
-                db: sqlite.clone(),
-            });
-            exact_store = Arc::new(oce_infra::sqlite::chains::SqlExactStore {
-                db: sqlite.clone(),
-                max_scope_blobs: settings.retrieval.inner.exact_max_scope_blobs,
-            });
-            file_content_lookup = if settings.retrieval.inner.span_merge_enabled {
-                Some(Arc::new(
-                    oce_infra::sqlite::chains::SqlFileContentLookup { db: sqlite.clone() },
-                ))
-            } else {
-                None
-            };
-            db = Some(sqlite);
-            pg_pool = None;
-            data_dir = std::path::Path::new(&sqlite_path)
-                .parent()
-                .and_then(|p| p.to_str())
-                .map(|s| s.to_string())
-                .filter(|_| std::path::Path::new(&sqlite_path).is_absolute());
+        let sink = if settings.monitoring.enabled {
+            let s = Arc::new(oce_infra::pg::metrics::PgMetricsSink::new(pool.clone()));
+            s.clone().spawn_flush_task(settings.monitoring.flush_interval_seconds);
+            s.clone().spawn_cleanup_task(
+                settings.monitoring.retention_days,
+                settings.monitoring.cleanup_interval_seconds,
+            );
+            Some(s)
         } else {
-            // PostgreSQL 服务模式：URL 归一化（sqlx 不认 sqlalchemy 的 +asyncpg 方言标记）
-            let raw_url = settings.database.url.clone();
-            let url = raw_url
-                .replace("postgresql+asyncpg://", "postgres://")
-                .replace("postgresql://", "postgres://");
-            let pool = oce_infra::pg::open_pool(&url, settings.database.pool_size as u32)
-                .await
-                .map_err(|e| format!("PostgreSQL 元数据后端初始化失败: {e}"))?;
-            let sink = if settings.monitoring.enabled {
-                let s = Arc::new(oce_infra::pg::metrics::PgMetricsSink::new(pool.clone()));
-                s.clone().spawn_flush_task(settings.monitoring.flush_interval_seconds);
-                s.clone().spawn_cleanup_task(
-                    settings.monitoring.retention_days,
-                    settings.monitoring.cleanup_interval_seconds,
-                );
-                Some(s)
-            } else {
-                None
-            };
-            metrics_sink = sink
-                .as_ref()
-                .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MetricsSink>);
-            stats_reader = sink
-                .as_ref()
-                .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MonitoringStatsReader>);
-            blob_repo = Arc::new(oce_infra::pg::repos::PgBlobRepository { pool: pool.clone() });
-            chain_repo = Arc::new(oce_infra::pg::chains::PgChainRepository { pool: pool.clone() });
-            credential_store = Arc::new(oce_infra::pg::credentials::PgCredentialAdminStore {
-                pool: pool.clone(),
-            });
-            first_chunk_lookup = Arc::new(oce_infra::pg::chains::PgFirstChunkLookup {
-                pool: pool.clone(),
-            });
-            exact_store = Arc::new(oce_infra::pg::chains::PgExactStore {
+            None
+        };
+        let metrics_sink: Option<Arc<dyn oce_core::metrics::MetricsSink>> = sink
+            .as_ref()
+            .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MetricsSink>);
+        let stats_reader: Option<Arc<dyn oce_core::metrics::MonitoringStatsReader>> = sink
+            .as_ref()
+            .map(|m| Arc::clone(m) as Arc<dyn oce_core::metrics::MonitoringStatsReader>);
+
+        let blob_repo: Arc<dyn oce_core::indexing::BlobRepository> =
+            Arc::new(oce_infra::pg::repos::PgBlobRepository { pool: pool.clone() });
+        let chain_repo: Arc<dyn oce_core::chain::ChainRepository> =
+            Arc::new(oce_infra::pg::chains::PgChainRepository { pool: pool.clone() });
+        let credential_store: Arc<dyn oce_core::credentials::CredentialAdminStore> =
+            Arc::new(oce_infra::pg::credentials::PgCredentialAdminStore { pool: pool.clone() });
+        let credential_admin = credential_store.clone();
+        let first_chunk_lookup: Arc<dyn oce_core::retrieval::FirstChunkLookup> =
+            Arc::new(oce_infra::pg::chains::PgFirstChunkLookup { pool: pool.clone() });
+        let exact_store: Arc<dyn oce_core::search::ExactSearchStore> =
+            Arc::new(oce_infra::pg::chains::PgExactStore {
                 pool: pool.clone(),
                 max_scope_blobs: settings.retrieval.inner.exact_max_scope_blobs,
             });
-            file_content_lookup = if settings.retrieval.inner.span_merge_enabled {
-                Some(Arc::new(oce_infra::pg::chains::PgFileContentLookup {
-                    pool: pool.clone(),
-                }))
+        let file_content_lookup: Option<Arc<dyn oce_core::retrieval::FileContentLookup>> =
+            if settings.retrieval.inner.span_merge_enabled {
+                Some(Arc::new(oce_infra::pg::chains::PgFileContentLookup { pool: pool.clone() }))
             } else {
                 None
             };
-            db = None; // MCP 嵌入模式需要 SQLite（workspace_files 登记表）
-            pg_pool = Some(pool);
-            data_dir = None; // PG 模式数据目录语义不同（库在服务端），报表降级
-            sqlite_path = String::new(); // 未用
-        }
-        let credential_admin = credential_store.clone();
 
-        // ── 向量化提供方解析（维度在打开 TriviumDB 前确定） ──
         let (raw_embedder, vector_dim, embed_runtime, provider_name, model_tag) =
             resolve_embed_provider(&settings, &credential_store, embedder_override).await?;
-        // 查询嵌入缓存：查询延迟大头是 embed API 往返（~400ms），
-        // 交互/MCP 场景重复查询常见。文档嵌入不缓存（内容寻址）。
-        // 静态嵌入（本地推理，无网络往返）无需缓存。
-        let embedder: Arc<dyn oce_core::search::Embedder> = if provider_name == "static" {
-            raw_embedder
-        } else {
-            Arc::new(oce_core::search::CachedEmbedder::new(raw_embedder, 512))
-        };
-        // etext 版本化 embedding_text 格式（v2 = 含规则层文件描述注入）。
-        let etext_version: &str = if settings.retrieval.file_desc_enabled {
-            "etext=v2"
-        } else {
-            "etext=v1"
-        };
-        // 切块器版本进指纹：索引的行号/chunk 边界由切块器决定，切块器一变
-        // 旧索引就必须重建（见 `chunk::CHUNKER_VERSION`）。
+        let embedder: Arc<dyn oce_core::search::Embedder> =
+            Arc::new(oce_core::search::CachedEmbedder::new(raw_embedder, 512));
+        let etext_version = if settings.retrieval.file_desc_enabled { "etext=v2" } else { "etext=v1" };
         let chunker_version = oce_core::chunk::chunker_fingerprint();
-        let model_fingerprint =
-            format!("{model_tag} dim={vector_dim} {etext_version} {chunker_version}");
+        let model_fingerprint = format!("{model_tag} dim={vector_dim} {etext_version} {chunker_version}");
 
-        // ── 向量引擎分流：trivium（默认）| pgvector（PG 一体化）──
-        // 两者实现同一组端口（SearchStore/VectorIndex/PathSearchStore/VectorEngine），
-        // 下游装配无感知。模型指纹 fail-closed 语义一致。
         let vector_engine: Arc<dyn oce_core::search::VectorEngine>;
-        let trivium: Option<oce_infra::trivium::TriviumHandle>;
         if settings.vector_backend.backend == "pgvector" {
-            if is_sqlite {
-                return Err(
-                    "VECTOR_BACKEND=pgvector 需要服务模式（DB_URL 指向 PostgreSQL）".into(),
-                );
-            }
-            let pool = pg_pool
-                .clone()
-                .expect("pg mode"); // is_sqlite=false 时必然存在
             let store = oce_infra::pgvector::PgVectorStore::open(
-                pool,
+                pool.clone(),
                 model_fingerprint,
                 oce_infra::pgvector::LexicalMode::parse(&settings.vector_backend.lexical),
             )
-                .await
-                .map_err(|e| format!("pgvector 引擎初始化失败: {e}"))?;
+            .await
+            .map_err(|e| format!("pgvector 引擎初始化失败: {e}"))?;
             vector_engine = Arc::new(store);
-            trivium = None;
         } else {
             let mut tdb_settings = settings.trivium.clone();
             tdb_settings.dense_dim = vector_dim;
             if tdb_settings.path.is_empty() {
-                if is_sqlite {
-                    // 未显式配置时与 SQLite 同目录
-                    tdb_settings.path = sqlite_path
-                        .rsplit_once('/')
-                        .map(|(dir, _)| format!("{dir}/oce.tdb"))
-                        .unwrap_or_else(|| "oce.tdb".into());
-                } else {
-                    return Err(
-                        "PG 服务模式必须显式配置 TRIVIUM_PATH（向量库文件路径）".into(),
-                    );
-                }
+                return Err("服务模式必须显式配置 TRIVIUM_PATH（向量库文件路径）".into());
             }
             if let Some(parent) = std::path::Path::new(&tdb_settings.path).parent() {
                 let _ = std::fs::create_dir_all(parent);
             }
-            // 嵌入模型指纹 sidecar：同维度不同模型的向量混入同一索引会静默污染检索，
-            // 换模型必须重建索引（fail-closed 提示，不做静默兼容）。etext=v2 标记
-            // embedding_text 格式（含规则层文件描述注入）——开启 file_desc 后旧向量
-            // 与新文本语义不同，与换模型同语义：强制重建。
-            // 条件式迁移：关闭态写 v1 且兼容旧格式 sidecar（无 etext 后缀，语义同为
-            // 无描述注入）——否则默认关闭的实验开关会强迫全部用户零语义变化重嵌；
-            // 开启态写 v2，旧格式/v1 一律 fail-closed（与换模型同语义）。
             let sidecar_path = format!("{}.model", tdb_settings.path);
-            let tdb_path_display = tdb_settings.path.clone();
             let legacy_no_etext = format!("{model_tag} dim={vector_dim}");
-            // chunk=v1 是"尚无切块器变更"的基线：它之前发布的 sidecar 只有
-            // `model dim etext` 三段。此时放行旧格式可以避免一次无意义的重建；
-            // 一旦切块器升到 v2，旧格式（含 chunk=v1）都会 fail-closed。
-            let legacy_pre_chunk =
-                format!("{model_tag} dim={vector_dim} {etext_version}");
+            let legacy_pre_chunk = format!("{model_tag} dim={vector_dim} {etext_version}");
             let tdb_exists = std::path::Path::new(&tdb_settings.path).exists();
             if tdb_exists {
                 match std::fs::read_to_string(&sidecar_path) {
@@ -716,58 +738,34 @@ impl Container {
                             || (etext_version == "etext=v1" && recorded == legacy_no_etext);
                         if !recorded.is_empty() && !compatible {
                             return Err(format!(
-                                "既有索引的嵌入配置与当前配置不符：\n  索引由 [{recorded}] 构建\n  当前配置 [{model_fingerprint}]\n                             请删除 {tdb_path_display}（或改用新数据目录）并清空客户端 .oce-client/state.sqlite3 后重新上传，以重建索引。"
+                                "既有索引的嵌入配置与当前配置不符：索引由 [{recorded}] 构建，当前配置 [{model_fingerprint}]；请删除 {} 后重新上传。",
+                                tdb_settings.path
                             ));
                         }
                     }
                     Err(_) if !std::path::Path::new(&sidecar_path).exists() => {
-                        return Err(format!(
-                            "既有索引缺少模型指纹（{sidecar_path} 不存在，由旧版本创建）。\n                         请删除 {tdb_path_display}（或改用新数据目录）并清空客户端 .oce-client/state.sqlite3 后重新上传。"
-                        ));
+                        return Err(format!("既有索引缺少模型指纹（{sidecar_path}）；请删除 {} 后重新上传。", tdb_settings.path));
                     }
                     _ => {}
                 }
             }
             std::fs::write(&sidecar_path, &model_fingerprint)
                 .map_err(|e| format!("write model sidecar: {e}"))?;
-            let trivium_store = oce_infra::trivium::TriviumStore::open(tdb_settings.clone())
-                .map_err(|e| {
-                    format!(
-                        "open triviumdb `{}`: {e}\n提示：TriviumDB 维度创建后不可变。若更换了 embedding \
-                         模型，请设置 MILVUS_DENSE_DIM/EMBED_DIMENSIONS 与既有 .tdb 一致，或改用新数据目录。",
-                        tdb_settings.path
-                    )
-                })?;
-            // FTS5 词法混合路（个人模式）：SQLite 元数据在场且开关非 off 时注入。
-            // gated（默认）只喂代码标识符，full 传全查询文本。
-            let trivium_store = match &db {
-                None => trivium_store,
-                Some(sql_db) if tdb_settings.fts_lexical == "off" => trivium_store,
-                Some(sql_db) => {
-                    let fts = oce_infra::sqlite::fts_lexical::FtsLexical::new(sql_db.clone());
-                    trivium_store.with_fts_lexical(fts, tdb_settings.fts_lexical == "full")
-                }
-            };
-            let handle: oce_infra::trivium::TriviumHandle = Arc::new(trivium_store);
-            vector_engine = handle.clone();
-            trivium = Some(handle);
+            let store = oce_infra::trivium::TriviumStore::open(tdb_settings)
+                .map_err(|e| format!("open triviumdb: {e}"))?;
+            vector_engine = Arc::new(store);
         }
 
-        // 资源采样：monitoring 开启时后台周期采集（旁路，drop 时停止）
         let resource_sampler = oce_infra::resource_sampler::ResourceSampler::start(
             metrics_sink.clone(),
             settings.monitoring.resource_sample_interval_seconds,
-            data_dir.clone(),
+            None,
         );
         let on_usage: Option<oce_infra::openai::embedder::UsageCallback> =
             metrics_sink.as_ref().map(|m| {
                 let m = m.clone();
                 Arc::new(
-                    move |credential_id: i64,
-                          kind: &str,
-                          model: &str,
-                          prompt: i64,
-                          completion: i64| {
+                    move |credential_id: i64, kind: &str, model: &str, prompt: i64, completion: i64| {
                         m.record_token_usage(oce_core::metrics::TokenUsageRecord {
                             kind: kind.to_string(),
                             model: model.to_string(),
@@ -780,26 +778,16 @@ impl Container {
                 ) as oce_infra::openai::embedder::UsageCallback
             });
 
-        let embedder_runtime = embed_runtime;
-
-        // ── 切块器 ──
         let chunker: Box<dyn Chunker> =
             Box::new(oce_core::chunk::build_chunker().map_err(|e| format!("build chunker: {e}"))?);
-
-        // ── 索引管线 ──
         let gate = Arc::new(EmbeddingGateImpl {
             enabled: std::sync::atomic::AtomicBool::new(settings.embedding.enabled),
         });
         let vector_index: Arc<dyn oce_core::search::VectorIndex> = vector_engine.clone();
-        let engine_as_path_store: Arc<dyn oce_core::search::PathSearchStore> =
-            vector_engine.clone();
+        let engine_as_path_store: Arc<dyn oce_core::search::PathSearchStore> = vector_engine.clone();
         let engine_as_search_store: Arc<dyn SearchStore> = vector_engine.clone();
         let path_store_for_index: Option<Arc<dyn oce_core::search::PathSearchStore>> =
-            if settings.retrieval.path_index_enabled {
-                Some(engine_as_path_store.clone())
-            } else {
-                None
-            };
+            if settings.retrieval.path_index_enabled { Some(engine_as_path_store.clone()) } else { None };
         let indexing = Arc::new(IndexingPipeline {
             file_desc_enabled: settings.retrieval.file_desc_enabled,
             ..IndexingPipeline::new(
@@ -812,12 +800,10 @@ impl Container {
             )
         });
 
-        // ── 检索管线 ──
         let retrieval_settings: RetrievalSettings = settings.retrieval.inner.clone();
-        let search_store: Arc<dyn SearchStore> = engine_as_search_store.clone();
         let mut pipeline = RetrievalPipeline::new(
             embedder.clone(),
-            search_store,
+            engine_as_search_store.clone(),
             retrieval_settings.clone(),
         )
         .with_first_chunk_lookup(first_chunk_lookup);
@@ -828,15 +814,11 @@ impl Container {
         pipeline.related_symbols_enabled = retrieval_settings.related_symbols_enabled;
         pipeline.broad_mode_enabled = retrieval_settings.broad_mode_enabled;
         if settings.retrieval.path_index_enabled {
-            let ps: Arc<dyn PathSearchStore> = engine_as_path_store.clone();
-            pipeline.path_store = Some(ps);
+            pipeline.path_store = Some(engine_as_path_store.clone());
         }
-        // API rerank（RERANK_ENABLED）：本地 llama-server /v1/rerank 等端点接入主重排层。
-        // 与 LLM 重排互斥使用——两者都开时 LLM 重排优先（后装配覆盖）。
+
         let mut rerank_api: Option<Arc<CredentialConfiguredReranker>> = None;
         if settings.rerank.enabled {
-            // env 通道需要 RERANK_API_KEY（或回落 EMBED_API_KEY）；凭据通道走 model_credentials(kind=rerank)。
-            // 本地 llama-server 无鉴权，占位 key 即可。
             let has_channel = settings.rerank.api_key.is_some()
                 || settings.embedding.api_key.is_some()
                 || credential_store
@@ -853,33 +835,16 @@ impl Container {
                 ));
                 pipeline.reranker = Arc::new(ApiRerankAdapter {
                     top_n: settings.rerank.top_n,
-                    // 单次请求文档数硬上限：窗口 = min(top_n, max_docs)，不拆多批
                     max_docs: settings.rerank.max_docs,
-                    // rerank 文档字符上限：RERANK_DOC_CHARS（默认 5000，与端点侧
-                    // truncate_document 同源）。此前硬编码 1600——cAST 窗口常把
-                    // 答案 span 压在 chunk 3000-5000 字符深处，截断让 reranker
-                    // 根本看不到它要排序的东西（行级覆盖实测：36 个缺失 unit 中
-                    // 21 个答案位于 chunk 1600 字符之后）。
                     max_doc_chars: settings.rerank.doc_chars,
                     file_desc_enabled: settings.retrieval.file_desc_enabled,
                     runtime: runtime.clone(),
                 });
                 rerank_api = Some(runtime);
-                tracing::info!(
-                    "API reranker enabled (endpoint={}, model={}, top_n={})",
-                    settings.rerank.endpoint,
-                    settings.rerank.model,
-                    settings.rerank.top_n
-                );
-            } else {
-                tracing::info!("RERANK_ENABLED but no RERANK_API_KEY/EMBED_API_KEY/credential; API rerank disabled");
             }
         }
 
-        // LLM 三类（LLM 重排 / 查询改写 / 意图分类）各自按 kind 解析凭据
         let mut llm_reranker: Option<Arc<LlmRerankerImpl>> = None;
-        // LLM 组件按通道可用性装配：无 env key 且无对应 kind 凭据时不构建，
-        // 避免每次检索白试失败调用（降级语义：rerank 退回原序、intent 走启发式）
         let mut any_llm = settings.llm.rerank_enabled
             || settings.retrieval.inner.query_rewrite_enabled
             || settings.retrieval.inner.intent_classification_enabled;
@@ -896,10 +861,7 @@ impl Container {
                     break;
                 }
             }
-            if !any_credential {
-                any_llm = false;
-                tracing::info!("no LLM key/credential; LLM rerank/rewrite/intent disabled");
-            }
+            if !any_credential { any_llm = false; }
         }
         if any_llm {
             let make_client = |kind: &str, fallback_model: String| {
@@ -913,6 +875,22 @@ impl Container {
             };
             if settings.llm.rerank_enabled {
                 let client = make_client("llm_rerank", settings.llm.model.clone());
+                let systemone = if settings.llm.systemone.enabled {
+                    let sc = &settings.llm.systemone;
+                    let key = sc.api_key.clone().filter(|k| !k.trim().is_empty()).ok_or_else(|| {
+                        "LLM_RERANK_BACKEND_SYSTEMONE=true 但 SYSTEMONE_API_KEY 为空".to_string()
+                    })?;
+                    Some(Arc::new(oce_infra::systemone::SystemOneClient::new(
+                        oce_infra::systemone::SystemOneConfig {
+                            base_url: sc.base_url.clone(),
+                            api_key: key,
+                            model: sc.model.clone(),
+                            instructions: sc.instructions.clone(),
+                            doc_chars: sc.doc_chars,
+                            timeout_seconds: sc.timeout_seconds,
+                        },
+                    )?))
+                } else { None };
                 llm_reranker = Some(Arc::new(LlmRerankerImpl {
                     client,
                     model: settings.llm.model.clone(),
@@ -920,16 +898,12 @@ impl Container {
                     output_top_k: settings.llm.output_top_k,
                     snippet_chars: settings.llm.snippet_chars,
                     file_desc_enabled: settings.retrieval.file_desc_enabled,
+                    systemone,
                 }));
-                pipeline.llm_reranker = llm_reranker
-                    .clone()
-                    .map(|r| Arc::clone(&r) as Arc<dyn LlmReranker>);
+                pipeline.llm_reranker = llm_reranker.clone().map(|r| Arc::clone(&r) as Arc<dyn LlmReranker>);
             }
             if settings.retrieval.inner.query_rewrite_enabled {
-                let client = make_client(
-                    "query_rewrite",
-                    settings.retrieval.query_rewrite_model.clone(),
-                );
+                let client = make_client("query_rewrite", settings.retrieval.query_rewrite_model.clone());
                 pipeline.query_rewriter = Some(Arc::new(QueryRewriterImpl {
                     client,
                     model: settings.retrieval.query_rewrite_model.clone(),
@@ -945,28 +919,14 @@ impl Container {
             }
         }
 
-        // ── 任务队列（REDIS_URL 配置时走 Redis，否则进程内）──
-        // worker 消费协程在容器装配时启动（与 Python EmbedWorker.start 一致）。
-        // Redis 模式：dequeue 是秒级阻塞，worker 各持一条专用连接（见 RedisQueue 注释）。
-        let queue: Option<Arc<dyn oce_core::queue::Queue>> = if settings.worker.enabled {
-            let redis_configured = std::env::var("REDIS_URL")
-                .map(|v| !v.is_empty())
-                .unwrap_or(false);
-            let q: Arc<dyn oce_core::queue::Queue> = if redis_configured {
-                match oce_infra::redis_queue::RedisQueue::connect(
-                    &settings.redis.url,
-                    &settings.redis.queue_name,
-                )
-                .await
-                {
-                    Ok(q) => Arc::new(q),
-                    Err(e) => {
-                        return Err(format!("Redis 队列连接失败（REDIS_URL 已配置）: {e}"));
-                    }
-                }
-            } else {
-                Arc::new(crate::queue::InProcessQueue::new())
-            };
+        let q: Arc<dyn oce_core::queue::Queue> = oce_infra::redis_queue::RedisQueue::connect(
+            &settings.redis.url,
+            &settings.redis.queue_name,
+        )
+        .await
+        .map(|q| Arc::new(q) as Arc<dyn oce_core::queue::Queue>)
+        .map_err(|e| format!("Redis 队列连接失败: {e}"))?;
+        if settings.worker.enabled {
             let worker = crate::worker::EmbedWorker::new(
                 q.clone(),
                 indexing.clone(),
@@ -975,72 +935,36 @@ impl Container {
                 settings.worker.max_retries,
             );
             worker.start().await;
-            std::mem::forget(worker); // 常驻（容器生命周期即进程生命周期）
-            Some(q)
-        } else {
-            None
-        };
+            std::mem::forget(worker);
+        }
 
-        // ── 报表读端口（/admin/reports/*；vector_stats 闭包注入保持 reader 纯 SQL） ──
-        let reports: Arc<dyn oce_core::reports::ReportsStore> = if is_sqlite {
-            let trivium_for_stats = vector_engine.clone();
-            let tdb_path = settings.trivium.path.clone();
-            let vector_stats = std::sync::Arc::new(move || {
-                let collections = trivium_for_stats
-                    .kind_stats()
-                    .into_iter()
-                    .map(|(name, rows)| oce_core::reports::VectorCollectionStat {
-                        name,
-                        rows: rows as u64,
-                        est_bytes: 0,
-                    })
-                    .collect();
-                let file_bytes = std::fs::metadata(&tdb_path)
-                    .map(|m| m.len() as i64)
-                    .unwrap_or(0);
-                oce_core::reports::VectorStoreStat {
-                    mode: "lite".into(),
-                    collections,
-                    file_bytes,
-                    error: None,
-                }
-            });
-            Arc::new(oce_infra::sqlite::reports::ReportsReader::new(
-                db.clone().expect("sqlite mode"),
-                data_dir.clone(),
-                Some(vector_stats),
-                vector_dim,
-            ))
-        } else {
-            let trivium_for_stats = vector_engine.clone();
-            let tdb_path = settings.trivium.path.clone();
-            let vector_stats = std::sync::Arc::new(move || {
-                let collections = trivium_for_stats
-                    .kind_stats()
-                    .into_iter()
-                    .map(|(name, rows)| oce_core::reports::VectorCollectionStat {
-                        name,
-                        rows: rows as u64,
-                        est_bytes: 0,
-                    })
-                    .collect();
-                let file_bytes = std::fs::metadata(&tdb_path)
-                    .map(|m| m.len() as i64)
-                    .unwrap_or(0);
-                oce_core::reports::VectorStoreStat {
-                    mode: "server".into(),
-                    collections,
-                    file_bytes,
-                    error: None,
-                }
-            });
+        let trivium_for_stats = vector_engine.clone();
+        let tdb_path = settings.trivium.path.clone();
+        let vector_stats = std::sync::Arc::new(move || {
+            let collections = trivium_for_stats
+                .kind_stats()
+                .into_iter()
+                .map(|(name, rows)| oce_core::reports::VectorCollectionStat {
+                    name,
+                    rows: rows as u64,
+                    est_bytes: 0,
+                })
+                .collect();
+            let file_bytes = std::fs::metadata(&tdb_path).map(|m| m.len() as i64).unwrap_or(0);
+            oce_core::reports::VectorStoreStat {
+                mode: "server".into(),
+                collections,
+                file_bytes,
+                error: None,
+            }
+        });
+        let reports: Arc<dyn oce_core::reports::ReportsStore> =
             Arc::new(oce_infra::pg::reports::PgReportsReader::new(
-                pg_pool.clone().expect("pg mode"),
-                data_dir.clone(),
+                pool.clone(),
+                None,
                 Some(vector_stats),
                 vector_dim,
-            ))
-        };
+            ));
 
         let application = Arc::new(crate::service::RetrievalApplication::new(
             indexing,
@@ -1051,27 +975,24 @@ impl Container {
             metrics_sink.clone(),
             settings.monitoring.enabled && settings.monitoring.retrieval_audit_enabled,
             settings.monitoring.store_query_text,
-            queue,
+            q,
         ));
 
         Ok(Arc::new(Self {
             settings,
-            db,
             application,
             stats_reader,
             credential_admin,
-            embedder: embedder_runtime,
+            embedder: embed_runtime,
             embed_provider: provider_name,
             vector_dim,
             llm_reranker,
             rerank_api,
             reports,
-            data_dir,
             resource_sampler,
         }))
     }
 
-    /// 凭据热重载（对应 ReloadEmbeddingCredentialsCommand）。
     pub async fn reload_credentials(&self) -> (bool, usize, Option<String>) {
         match self.embedder.reload().await {
             Ok(pool_size) => (true, pool_size, None),
@@ -1083,8 +1004,7 @@ impl Container {
 /// resolve_active 返回类型的便捷 re-export（server 层使用）。
 pub type ResolvedCredential = oce_core::credentials::RuntimeCredential;
 
-/// 向量化提供方解析：auto（有 key/凭据→openai，否则 static）| static | openai。
-/// 返回 (嵌入器, 向量维度, reload 运行时, 提供方名)。
+/// 服务模式嵌入解析：按 kind=embed 凭据或 EMBED_* 环境变量调用 OpenAI 兼容端点。
 async fn resolve_embed_provider(
     settings: &Settings,
     credential_store: &Arc<dyn oce_core::credentials::CredentialAdminStore>,
@@ -1099,7 +1019,6 @@ async fn resolve_embed_provider(
     ),
     String,
 > {
-    // reload 通道始终挂 DB 凭据运行时（openai 语义的 lazy 解析）
     let runtime = Arc::new(oce_infra::credentials::CredentialConfiguredEmbedder::new(
         credential_store.clone(),
         settings.embedding.clone(),
@@ -1108,88 +1027,17 @@ async fn resolve_embed_provider(
     ));
 
     if let Some(e) = embedder_override {
-        // 测试/bench 注入：维度沿用配置（容器校验交给既有逻辑）
-        return Ok((
-            e,
-            settings.trivium.dense_dim,
-            runtime,
-            "override",
-            "override".into(),
-        ));
+        return Ok((e, settings.trivium.dense_dim, runtime, "override", "override".into()));
     }
 
-    let provider = match settings.embedding.provider.as_str() {
-        "static" => "static",
-        "openai" => "openai",
-        "local" => "local",
-        _ => {
-            // auto：有 API key 或 DB 凭据 → openai；有 local_model → local；否则 static
-            let has_key = settings.embedding.api_key.is_some()
-                || credential_store
-                    .resolve_active("embed")
-                    .await
-                    .map_err(|e| format!("resolve embed credential: {e}"))?
-                    .is_some();
-            if has_key {
-                "openai"
-            } else if settings.embedding.local_model.is_some() {
-                "local"
-            } else {
-                "static"
-            }
-        }
-    };
-
-    match provider {
-        "static" => {
-            let se = StaticEmbedder::load(&settings.embedding)?;
-            let dim = se.dim();
-            let model_id = se.model_id().to_string();
-            tracing::info!("embed provider: static (model={model_id}, dim={dim})");
-            Ok((Arc::new(se), dim, runtime, "static", model_id))
-        }
-        "local" => {
-            let model_id = settings
-                .embedding
-                .local_model
-                .clone()
-                .unwrap_or_else(|| "Qwen/Qwen3-Embedding-0.6B".into());
-            let dtype = settings
-                .embedding
-                .local_dtype
-                .clone()
-                .unwrap_or_else(|| "f32".into());
-            let ce = oce_infra::candle_embed::CandleEmbedder::new(
-                &model_id,
-                &dtype,
-                settings.embedding.dimensions,
-                &settings.embedding.query_instruction,
-                &settings.embedding.instruction_template,
-            )
-            .map_err(|e| format!("candle embed init: {e}"))?;
-            let dim = settings.embedding.dimensions;
-            tracing::info!("embed provider: local (model={model_id}, dtype={dtype}, dim={dim})");
-            Ok((Arc::new(ce), dim, runtime, "local", format!("local:{model_id}:{dtype}")))
-        }
-        _ => {
-            if settings.embedding.dimensions != settings.trivium.dense_dim {
-                return Err("EMBED_DIMENSIONS must equal MILVUS_DENSE_DIM".into());
-            }
-            tracing::info!(
-                "embed provider: openai (model={}, dim={})",
-                settings.embedding.model,
-                settings.embedding.dimensions
-            );
-            Ok((
-                runtime.clone() as Arc<dyn oce_core::search::Embedder>,
-                settings.trivium.dense_dim,
-                runtime,
-                "openai",
-                format!(
-                    "openai:{}:{}",
-                    settings.embedding.model, settings.embedding.dimensions
-                ),
-            ))
-        }
+    if settings.embedding.dimensions != settings.trivium.dense_dim {
+        return Err("EMBED_DIMENSIONS must equal MILVUS_DENSE_DIM".into());
     }
+    Ok((
+        runtime.clone() as Arc<dyn oce_core::search::Embedder>,
+        settings.trivium.dense_dim,
+        runtime,
+        "openai",
+        format!("openai:{}:{}", settings.embedding.model, settings.embedding.dimensions),
+    ))
 }

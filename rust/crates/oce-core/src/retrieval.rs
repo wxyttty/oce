@@ -414,7 +414,7 @@ pub struct RetrievalPipeline {
     pub broad_mode_enabled: bool,
 }
 
-/// 三条外部通路各自的冷却门。进程内状态即可（个人模式单进程）。
+/// 三条外部通路各自的冷却门。进程内状态即可。
 #[derive(Default)]
 pub struct PipelineCooldowns {
     pub embed: crate::cooldown::CooldownGate,

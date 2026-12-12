@@ -1,7 +1,7 @@
 //! 凭据 admin 存储端口（对应 Python `credential_admin_store.py` 协议面）。
 //!
 //! 明文只落 model_credentials 表；`CredentialRecord` 视图只暴露尾 4 位。
-//! DTO 定义在 core（infra 的 SQLite 实现与未来的 PG 实现共享）。
+//! DTO 定义在 core，infra 的 PG 实现消费。
 
 use crate::error::OceResult;
 use async_trait::async_trait;

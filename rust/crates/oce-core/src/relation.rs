@@ -7,10 +7,8 @@
 //!
 //! 设计取舍（实施时收窄，理由见计划 STEP-14 的修订说明）：
 //!
-//! - **不落 `chunk_relations` 表**：AGENTS.md 要求 Rust 的 PG schema 与 Python alembic
-//!   head 逐列一致，而本轮不改 Python；加表会直接违反这条约束（STEP-6 的
-//!   `retrieval_metrics` 新列就是因此放弃的）。关系改为**查询期**从已选中的
-//!   chunk 正文现算——种子是 ≤20 段内容，正则成本可忽略。
+//! - **不落 `chunk_relations` 表**：关系改为**查询期**从已选中的 chunk 正文现算，
+//!   种子是 ≤20 段内容，正则成本可忽略。落表会引入迁移与清理成本，收益未证实。
 //! - **只抽 `Calls`**：`SameSymbol` / `MemberOf` 不是从源码文本能算出来的（需要
 //!   `symbol_occurrences` 符号表），而它们服务的 hints 增强已由
 //!   `ident_tokens + find_definitions` 覆盖；图扩展只需要 `Calls`。

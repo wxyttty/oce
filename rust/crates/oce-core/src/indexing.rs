@@ -1,4 +1,4 @@
-//! IndexingPipeline — 索引编排。与 Python `domain/services/indexing.py` 语义对齐。
+//! IndexingPipeline — 索引编排。
 //!
 //! 职责：
 //! - ingest: 轻量入库（元数据 + staging，切块推给 worker/同步路径），立刻返回
@@ -14,7 +14,10 @@ use crate::chunk::Chunker;
 use crate::chunk::{is_meaningful, Chunk, LocatedChunk};
 use crate::error::OceResult;
 use crate::path_doc::{build_path_document, is_indexable_path};
-use crate::search::{Embedder, PathDoc, PathSearchStore, VectorIndex, VectorUpsert};
+use crate::search::{
+    DocumentBlockInput, DocumentUpsert, Embedder, PathDoc, PathSearchStore, VectorIndex,
+    VectorUpsert,
+};
 use crate::source_filter::{is_binary_source, is_ignored_source_path};
 use async_trait::async_trait;
 use rayon::prelude::*;
@@ -213,7 +216,7 @@ impl IndexingPipeline {
         let mut ready_blobs: Vec<Blob> = Vec::new();
 
         // 第一阶段：补切块（针对 ingest 只写元数据的 blob）。
-        // staging 读取与写回走 SQLite（连接互斥，天然串行）；切块是 CPU 密集的
+        // staging 读取与写回走仓储端口；切块是 CPU 密集的
         // tree-sitter 解析，是全量索引的主要耗时——跨 blob 用 rayon 并行，
         // par_iter 保序收集，写回顺序与语义不变。
         let need_chunk_names: Vec<String> = blobs
@@ -359,6 +362,27 @@ impl IndexingPipeline {
         let mut embedded = 0usize;
 
         let result: OceResult<()> = async {
+            // 文档路径需要整篇正文：chunk 只有片段。按 blob 聚合后一次性写入文档，
+            // 这样 TriviumDB 能把 chunk 组织成带结构清单的文档并获得位置索引。
+            let mut by_blob: std::collections::BTreeMap<&str, Vec<&LocatedChunk>> =
+                std::collections::BTreeMap::new();
+            for chunk in &pending {
+                by_blob.entry(chunk.blob_name.as_str()).or_default().push(chunk);
+            }
+
+            // 只为本次这批 blob 取 staging 全文（尚未 delete_staging）。
+            let doc_names: Vec<String> = by_blob.keys().map(|s| (*s).to_string()).collect();
+            let mut doc_content: std::collections::HashMap<String, String> = self
+                .blob_repo
+                .get_staging_many(&doc_names)
+                .await?
+                .into_iter()
+                .filter_map(|(name, content)| content.map(|c| (name, c)))
+                .collect();
+
+            // 批量嵌入：仍按 embed_batch_size 分片，避免超大批次。
+            let mut vectors_by_chunk: std::collections::HashMap<String, Vec<f32>> =
+                std::collections::HashMap::new();
             for batch in pending.chunks(self.embed_batch_size) {
                 let texts: Vec<String> = batch
                     .iter()
@@ -375,21 +399,9 @@ impl IndexingPipeline {
                         "EmbeddingMismatch",
                     ));
                 }
-                let items: Vec<VectorUpsert> = batch
-                    .iter()
-                    .zip(vectors.into_iter())
-                    .map(|(chunk, vector)| VectorUpsert {
-                        chunk_id: chunk.chunk_id(),
-                        content_hash: chunk.content_hash.clone(),
-                        blob_name: chunk.blob_name.clone(),
-                        content: chunk.content.clone(),
-                        vector,
-                        path: chunk.path.clone(),
-                        start_line: chunk.start_line,
-                        end_line: chunk.end_line,
-                    })
-                    .collect();
-                self.vector_index.upsert(items).await?;
+                for (chunk, vector) in batch.iter().zip(vectors) {
+                    vectors_by_chunk.insert(chunk.chunk_id(), vector);
+                }
                 self.blob_repo
                     .mark_embedded(
                         &batch
@@ -399,6 +411,76 @@ impl IndexingPipeline {
                     )
                     .await?;
                 embedded += batch.len();
+            }
+
+            // 逐 blob 组装文档并写入。
+            for (blob_name, chunks) in &by_blob {
+                let Some(content) = doc_content.remove(*blob_name) else {
+                    // 无 staging 全文（异常/已清理）：退化为纯 chunk 写入，保证不丢向量。
+                    let items: Vec<VectorUpsert> = chunks
+                        .iter()
+                        .filter_map(|c| {
+                            let vector = vectors_by_chunk.get(&c.chunk_id())?.clone();
+                            Some(VectorUpsert {
+                                chunk_id: c.chunk_id(),
+                                content_hash: c.content_hash.clone(),
+                                blob_name: c.blob_name.clone(),
+                                content: c.content.clone(),
+                                vector,
+                                path: c.path.clone(),
+                                start_line: c.start_line,
+                                end_line: c.end_line,
+                            })
+                        })
+                        .collect();
+                    if !items.is_empty() {
+                        self.vector_index.upsert(items).await?;
+                    }
+                    continue;
+                };
+
+                let content_hash = content_hash_of(&content);
+                let mut blocks: Vec<DocumentBlockInput> = Vec::with_capacity(chunks.len());
+                // 行首字节偏移表：把 1-based 行区间换成字节范围。
+                let line_offsets = line_byte_offsets(&content);
+                for chunk in chunks {
+                    let Some(vector) = vectors_by_chunk.get(&chunk.chunk_id()).cloned() else {
+                        continue;
+                    };
+                    let Some((start_byte, end_byte)) =
+                        line_span_to_bytes(&line_offsets, &content, chunk.start_line, chunk.end_line)
+                    else {
+                        continue;
+                    };
+                    blocks.push(DocumentBlockInput {
+                        key: chunk.chunk_id(),
+                        kind: "chunk".into(),
+                        start_byte,
+                        end_byte,
+                        node_id: Some(1),
+                        vector,
+                        payload: serde_json::json!({
+                            "chunk_id": chunk.chunk_id(),
+                            "content_hash": chunk.content_hash,
+                            "content": chunk.content,
+                            "path": chunk.path,
+                            "start_line": chunk.start_line,
+                            "end_line": chunk.end_line,
+                        }),
+                    });
+                }
+                if blocks.is_empty() {
+                    continue;
+                }
+                self.vector_index
+                    .upsert_documents(vec![DocumentUpsert {
+                        blob_name: (*blob_name).to_string(),
+                        path: chunks[0].path.clone(),
+                        content,
+                        content_hash,
+                        blocks,
+                    }])
+                    .await?;
             }
             Ok(())
         }
@@ -515,7 +597,7 @@ pub fn content_meaningful(content: &str) -> bool {
 }
 
 /// `_classify` 的 blob 状态分类（find_missing / blob-status 共用）。
-/// 依赖仅限 BlobRepository 端口方法，放 core 供 SQLite/PG 实现共享。
+/// 依赖仅限 BlobRepository 端口方法，放 core 供仓储实现共享。
 pub async fn classify_blob_status(
     repo: &dyn BlobRepository,
     blob_names: Vec<String>,
@@ -541,4 +623,49 @@ pub async fn classify_blob_status(
         .cloned()
         .collect();
     Ok((unknown, nonindexed))
+}
+
+
+/// 整篇正文的内容寻址摘要（sha256 hex），与 `Chunk::compute_hash` 同算法。
+pub fn content_hash_of(content: &str) -> String {
+    use sha2::{Digest, Sha256};
+    hex::encode(Sha256::digest(content.as_bytes()))
+}
+
+/// 每行起始字节偏移（0-based 行号 → 字节偏移；末尾追加 `content.len()` 哨兵）。
+fn line_byte_offsets(content: &str) -> Vec<usize> {
+    let mut offsets = Vec::with_capacity(64);
+    offsets.push(0usize);
+    for (idx, byte) in content.bytes().enumerate() {
+        if byte == b'\n' {
+            offsets.push(idx + 1);
+        }
+    }
+    offsets
+}
+
+/// 1-based 闭区间行跨度 → 字节范围 `[start, end)`。
+///
+/// 返回 `None` 表示行号越界（调用方跳过该块，不写坏文档）。
+fn line_span_to_bytes(
+    offsets: &[usize],
+    content: &str,
+    start_line: u32,
+    end_line: u32,
+) -> Option<(usize, usize)> {
+    if start_line == 0 || end_line < start_line {
+        return None;
+    }
+    let start_idx = (start_line - 1) as usize;
+    let end_idx = (end_line - 1) as usize;
+    if start_idx >= offsets.len() || end_idx >= offsets.len() {
+        return None;
+    }
+    let start = offsets[start_idx];
+    let end = if end_idx + 1 < offsets.len() {
+        offsets[end_idx + 1]
+    } else {
+        content.len()
+    };
+    (start <= end && end <= content.len()).then_some((start, end))
 }

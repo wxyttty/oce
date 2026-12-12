@@ -2,7 +2,7 @@
 //!
 //! 约定（与 Python 版一致）：
 //! - SQL 只做窗口过滤与基础聚合；分桶（hour/day 截断）与分位数在 Rust 侧计算，
-//!   避免依赖方言专有函数（跨 SQLite/PG 可移植性）；
+//!   避免依赖方言专有函数；
 //! - 报表是旁路只读路径，绝不写库、不影响检索主链路；
 //! - 任何单表查询失败降级为空结果，不让报表端点 5xx。
 
@@ -278,7 +278,7 @@ pub struct StorageReport {
 
 // ───────────────────────────────────────────────────────── 端口
 
-/// 报表聚合读端口（infra 提供 SQLite/PG 实现；全部旁路降级语义）。
+/// 报表聚合读端口（infra 提供 PG 实现；全部旁路降级语义）。
 #[async_trait]
 pub trait ReportsStore: Send + Sync {
     async fn api_calls(&self, window_hours: u32, bucket: &str) -> OceResult<ApiCallsReport>;

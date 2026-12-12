@@ -1,6 +1,6 @@
 //! OpenContextEngine 领域核心。
 //!
-//! 与 Python 版 `src/oce/domain` + `shared/errors` 语义对齐：
+//! 模块划分：
 //! - [`chunk`]: 切块值对象与切块器协议/实现
 //! - [`search`]: SearchHit 与存储/检索协议
 //! - [`retrieval`]: 检索编排管道

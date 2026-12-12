@@ -1,4 +1,4 @@
-//! PostgreSQL 凭据 admin 存储。与 SQLite 版（`sqlite/credentials.rs`）语义对齐：
+//! PostgreSQL 凭据 admin 存储。
 //! CRUD/复制/热重载、唯一约束 (kind, model, api_key_hash)、脱敏视图（尾 4 位）。
 
 use async_trait::async_trait;

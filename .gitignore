@@ -1,52 +1,34 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Rust
+rust/target/
+**/*.rs.bk
 
-# Virtual environments
-.venv
-
-# IDE / editor
-.idea/
-.vscode/
-*.swp
-
-# pytest / tooling caches
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
-
-# Local secrets / .env
+# 本地数据与配置
 .env
 .env.*
 !.env.example
+*.db
+*.db-shm
+*.db-wal
+*.tdb
+*.tdb.idx
+*.tdb.lock
+*.tdb.model
+*.tdb.wal
 
-# oce bench: local secret env (feeds both profile loader and docker-compose ${VAR:?})
-bench/profiles/secrets.env
+# 评测产物
+bench/runs/
 
-# oce bench: sweep/run products accumulate locally; only curated golden baselines are tracked
-bench/runs/*
-!bench/runs/golden/
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
 
-*local_demo
+# Admin UI local build
+admin/node_modules/
+admin/dist/
 
-data
-!tests/data/
-tests/data/*
-!tests/data/intent-benchmark.jsonl
-logs
-# Rust build artifacts
-/rust/**/target/
-
-# Rust generated / backup files
-/rust/**/.rustc_info.json
-/rust/**/*.rs.bk
-/rust/tmp/
-/rust/crates/oce-app/var/folders/
-# macOS
-/rust/**/.DS_Store
+# 会话/工具噪声（非项目文件）
+.unipi/
+/package.json
+/bun.lock
+/node_modules/

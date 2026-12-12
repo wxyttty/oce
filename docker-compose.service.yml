@@ -1,12 +1,12 @@
 # OpenContextEngine（Rust 版）服务模式编排：PostgreSQL(pgvector) + Redis。
 #
 # 与 Python 版 docker-compose.yml 的差异：
-# - 向量库默认 TriviumDB 单文件（挂载卷即可），无 etcd/minio/milvus 三个容器
+# - 默认 pgvector（PostgreSQL 一体化），可选 TriviumDB 单文件；无 etcd/minio/milvus 三个容器
 # - VECTOR_BACKEND=pgvector 时向量入 PG（pgvector 镜像），仍无独立向量服务
-# - 元数据建表由 Rust 进程幂等完成（SCHEMA_SQL），无 alembic 步骤
+# - 元数据建表由 Rust 进程幂等完成（SCHEMA_SQL）
 #
 # 启动：docker compose -f docker-compose.service.yml up -d
-# 初始化：docker compose -f docker-compose.service.yml exec app oce init --service --data-dir /var/lib/oce
+# 初始化：docker compose -f docker-compose.service.yml exec app oce init --data-dir /var/lib/oce
 
 services:
   app:
@@ -22,7 +22,7 @@ services:
       DB_URL: postgresql+asyncpg://oce:${POSTGRES_PASSWORD:-oce_dev}@postgres:5432/oce
       REDIS_URL: redis://:${REDIS_PASSWORD:-oce_dev}@redis:6379/0
       TRIVIUM_PATH: /var/lib/oce/oce.tdb
-      VECTOR_BACKEND: ${VECTOR_BACKEND:-trivium}
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-pgvector}
       WORKER_ENABLED: "${WORKER_ENABLED:-true}"
     command:
       [

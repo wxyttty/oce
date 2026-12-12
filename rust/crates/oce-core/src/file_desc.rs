@@ -7,7 +7,7 @@
 //! manifest: build system, dependencies and tool configuration"。
 //!
 //! 只做规则层（零 LLM 成本）；BCE 的 LLM 摘要层（summarize.go）明确不做
-//! （个人模式 API 成本敏感，增益未证实）。描述注入 embedding_text（索引时）
+//! （API 成本敏感，增益未证实）。描述注入 embedding_text（索引时）
 //! 与 rerank 文档（查询时）两处，由 `RETRIEVAL_FILE_DESC_ENABLED` 门控
 //! （默认关，A/B 实验开关；开启触发模型指纹 etext=v2 强制重建）。
 

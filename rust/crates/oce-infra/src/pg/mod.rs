@@ -1,11 +1,10 @@
-//! PostgreSQL 元数据存储（服务模式）。实现与 SQLite 版相同的端口：
+//! PostgreSQL 元数据存储。实现元数据相关端口：
 //! `BlobRepository` / `ChainRepository` / `CredentialAdminStore` / `MetricsSink` /
 //! `MonitoringStatsReader` / `ReportsStore`。
 //!
-//! Schema 与 alembic head（`models.py`）逐列一致：既有 Python 建的 PG 库可直接挂载；
 //! 空库由 `SCHEMA_SQL` 幂等建表（`CREATE TABLE IF NOT EXISTS`）。
 //!
-//! 方言差异（相对 SQLite 版）：
+//! 方言约定：
 //! - `INSERT OR IGNORE` → `ON CONFLICT DO NOTHING`
 //! - `INSERT ... ON CONFLICT DO UPDATE`（upsert 语义同 Python pg_insert）
 //! - 时间戳用原生 `TIMESTAMPTZ`（与 SQLAlchemy `DateTime(timezone=True)` 对齐），
@@ -45,8 +44,7 @@ pub async fn open_pool(url: &str, max_connections: u32) -> Result<PgPool, String
     Ok(pool)
 }
 
-/// Schema：与 alembic head 一致（服务模式由 compose/手动 alembic 维护版本表；
-/// 这里幂等建表兜底空库，不与 alembic 冲突——已存在的表不会被改动）。
+/// Schema：幂等建表兜底空库；已存在的表不会被改动。
 pub const SCHEMA_SQL: &str = r#"
 CREATE TABLE IF NOT EXISTS blobs (
     blob_name VARCHAR(64) PRIMARY KEY,

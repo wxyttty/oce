@@ -1,1 +1,0 @@
-"""Result selection services."""

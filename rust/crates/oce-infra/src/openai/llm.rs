@@ -126,6 +126,10 @@ pub struct OpenAILlmClient {
     credential_id: i64,
     /// 是否在请求体注入 enable_thinking=false（Qwen3 混合思考模型兼容）
     enable_thinking_param: TriStateBool,
+    /// 推理强度（LLM_REASONING_EFFORT）：none|low|medium|high，空则不注入。
+    /// 与 enable_thinking 互补：部分端点（deepseek-v4 系等）只认 reasoning_effort，
+    /// 认不出 enable_thinking，思考链仍会吃掉 max_tokens。
+    reasoning_effort: Option<String>,
     /// SSE 块间超时（秒）：流空闲超过此时长视为网关断连
     chunk_timeout_seconds: f64,
 }
@@ -189,6 +193,10 @@ impl OpenAILlmClient {
             on_usage,
             credential_id,
             enable_thinking_param,
+            reasoning_effort: std::env::var("LLM_REASONING_EFFORT")
+                .ok()
+                .map(|v| v.trim().to_lowercase())
+                .filter(|v| matches!(v.as_str(), "none" | "low" | "medium" | "high")),
             chunk_timeout_seconds: timeout_seconds.max(1.0),
         })
     }
@@ -258,6 +266,11 @@ impl OpenAILlmClient {
                     payload["thinking"] = json!({"type": "disabled"});
                 }
             }
+        }
+        // reasoning_effort 是独立维度：端点可能只认它、不认 enable_thinking。
+        // 显式配置时总是注入，避免推理链吃掉输出预算。
+        if let Some(effort) = &self.reasoning_effort {
+            payload["reasoning_effort"] = json!(effort);
         }
         if payload.get("enable_thinking").is_some() || payload.get("thinking").is_some() {
             tracing::debug!("LLM request with thinking disabled (model={model})");

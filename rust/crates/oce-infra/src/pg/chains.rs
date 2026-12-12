@@ -1,5 +1,5 @@
 //! PostgreSQL Chain 仓储 + 精确标识符召回 + 首个 chunk 查询。
-//! 与 SQLite 版（`sqlite/chains.rs`）语义对齐。
+//! 端口语义与检索管线约定一致。
 
 use async_trait::async_trait;
 use chrono::Utc;
@@ -230,7 +230,7 @@ impl oce_core::search::ExactSearchStore for PgExactStore {
         if identifiers.is_empty() || top_k == 0 {
             return Ok(vec![]);
         }
-        // 前置检查：scope 必须合理（与 SQLite 版一致）
+        // 前置检查：scope 必须合理
         if let Some(scope) = allowed_blob_names {
             if self.max_scope_blobs > 0 && scope.len() > self.max_scope_blobs {
                 return Ok(vec![]);
@@ -288,7 +288,7 @@ impl oce_core::search::ExactSearchStore for PgExactStore {
     }
 
     /// related symbols hints 的定义查询：identifier → (kind, path, fanout)。
-    /// 与 SQLite 版同构（窗口函数 fanout、endpoint 优先、LIMIT 500）。
+    /// 窗口函数 fanout、endpoint 优先、LIMIT 500。
     async fn find_definitions(
         &self,
         identifiers: &[String],

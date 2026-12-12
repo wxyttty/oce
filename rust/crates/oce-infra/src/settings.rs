@@ -19,7 +19,7 @@ fn var_bool(key: &str, default: bool) -> bool {
     }
 }
 
-/// 数据库配置（个人模式固定 SQLite；服务模式 PostgreSQL 留待后续阶段）。
+/// 数据库配置（服务模式使用 PostgreSQL）。
 #[derive(Debug, Clone)]
 pub struct DatabaseSettings {
     pub url: String,
@@ -30,61 +30,26 @@ pub struct DatabaseSettings {
 impl DatabaseSettings {
     fn from_env() -> Self {
         Self {
-            url: var("DB_URL").unwrap_or_else(|| "sqlite://oce.db".into()),
+            url: var("DB_URL").unwrap_or_else(|| "postgresql://oce:oce@localhost:25432/oce".into()),
             pool_size: var_parse("DB_POOL_SIZE", 5usize),
             echo: var_bool("DB_ECHO", false),
         }
     }
-
-    pub fn is_sqlite(&self) -> bool {
-        self.url.starts_with("sqlite")
-    }
-
-    /// SQLite 文件路径（sqlite:///path 或 sqlite://path → path）。
-    pub fn sqlite_path(&self) -> Option<String> {
-        if !self.is_sqlite() {
-            return None;
-        }
-        let rest = self
-            .url
-            .trim_start_matches("sqlite:///")
-            .trim_start_matches("sqlite://")
-            .trim_start_matches("sqlite+aiosqlite:///");
-        if rest.is_empty() {
-            None
-        } else {
-            Some(rest.to_string())
-        }
-    }
 }
 
-/// TriviumDB 配置（个人模式向量引擎，替代 Milvus Lite）。
+/// TriviumDB 配置（服务模式单文件向量后端，替代 pgvector 时使用）。
 #[derive(Debug, Clone)]
 pub struct TriviumSettings {
-    /// 单文件路径；空时随 data_dir 推导（data_dir/oce.tdb）
+    /// 单文件路径；服务模式必须显式配置
     pub path: String,
-    /// WAL 同步模式："full" | "normal" | "off"
     pub sync_mode: String,
-    /// 存储模式："rom"（单文件便携）| "mmap"（分离零拷贝）
     pub storage_mode: String,
     /// 向量维度（与 EMBED_DIMENSIONS 必须一致）
     pub dense_dim: usize,
-    /// 引擎内 BM25 稀疏文本混合（AC 前缀 + BM25 求和）。强嵌入下实测
-    /// 归零/负（8B：开/关差 0.2；与 FTS5 同开时 AC 噪声拖累 FTS -1.9），
-    /// 默认关；弱嵌入（静态 potion）场景显式开（flask +4.40）。
     pub text_hybrid: bool,
-    /// BM25 路 RRF 融合权重（TRIVIUM_TEXT_BOOST，默认 0.8）：
-    /// 词法信号只做锦上添花，不应压过 dense 语义排序。
     pub text_boost: f32,
-    /// FTS5 词法混合路（个人模式）：off | gated（默认，仅标识符）| full。
-    /// trivium 引擎 BM25 的 AC 前缀噪声实测归零后，词法增益由 FTS5 bm25
-    /// 承担（服务模式 pgvector ts_rank 路结论的复刻）。
-    pub fts_lexical: String,
-    /// SA-PPR 图扩散深度（TRIVIUM_EXPAND_DEPTH，0=关闭）
+    /// SA-PPR 图扩散深度（0=关闭）
     pub expand_depth: usize,
-    /// 是否允许查询自动构建 QuIVer ANN。
-    /// 默认关闭：实测 Apple Silicon 上 ≤20 万节点 BruteForce 均快于 ANN 且 recall 相同
-    /// （QuIVer 优势在百万级 + mmap 冷向量场景）；需要时显式置 true。
     pub auto_build_quiver: bool,
 }
 
@@ -95,17 +60,8 @@ impl TriviumSettings {
             sync_mode: var("TRIVIUM_SYNC_MODE").unwrap_or_else(|| "normal".into()),
             storage_mode: var("TRIVIUM_STORAGE_MODE").unwrap_or_else(|| "rom".into()),
             dense_dim: var_parse("MILVUS_DENSE_DIM", 1024usize),
-            // 默认 false：BM25 全词匹配对中文语义 query 是净伤害（flask 实测 -20 分）；
-            // 词法精确信号已由 symbol_occurrences exact 路承担。开启时
-            // trivium.rs 的标识符门控生效（仅真标识符进 BM25）。
-            // 标识符门控 + 低权重 BM25：flask +4.40 / cc-switch +1.13（vs 全关）。
-            // 词法信号只做锦上添花，不应压过 dense 语义排序。
-            // 引擎内 BM25 的 AC 前缀噪声在强嵌入下实测归零/负（cc -1.9 与
-            // FTS 冗余时）；词法信号改由 FTS5 bm25 承担（fts_lexical）。
-            // 弱嵌入（静态 potion）场景显式设 true 恢复。
             text_hybrid: var_bool("TRIVIUM_TEXT_HYBRID", false),
             text_boost: var_parse("TRIVIUM_TEXT_BOOST", 0.3f32),
-            fts_lexical: var("SQLITE_FTS_LEXICAL").unwrap_or_else(|| "gated".into()),
             expand_depth: var_parse("TRIVIUM_EXPAND_DEPTH", 0usize),
             auto_build_quiver: var_bool("TRIVIUM_AUTO_BUILD_QUIVER", false),
         }
@@ -134,16 +90,8 @@ pub struct EmbeddingSettings {
     pub query_instruction: String,
     /// 指令模板格式：none = 裸拼接 {}{}；instruct_query = Instruct: {}\nQuery: {}
     pub instruction_template: String,
-    /// 向量化提供方：auto（有 key/凭据→openai，否则 static）| static | openai | local
     pub provider: String,
-    /// 静态模型：HF repo id 或本地目录（默认 minishlab/potion-base-8M）
-    pub static_model: Option<String>,
-    /// 静态模型本地目录（优先于 repo id 下载）
-    pub static_model_dir: Option<String>,
-    /// 本地 candle 模型：HF repo id 或本地目录（默认 Qwen/Qwen3-Embedding-0.6B）
-    pub local_model: Option<String>,
-    /// 本地 candle 精度：f32|f16|bf16（默认 f32）
-    pub local_dtype: Option<String>,
+
 }
 
 impl EmbeddingSettings {
@@ -188,11 +136,7 @@ impl EmbeddingSettings {
                     "none".to_string()
                 }
             }),
-            provider: var("EMBED_PROVIDER").unwrap_or_else(|| "auto".into()),
-            static_model: var("EMBED_STATIC_MODEL"),
-            static_model_dir: var("EMBED_STATIC_MODEL_DIR"),
-            local_model: var("EMBED_LOCAL_MODEL"),
-            local_dtype: var("EMBED_LOCAL_DTYPE"),
+            provider: "openai".into(),
         }
     }
 }
@@ -231,6 +175,38 @@ impl RerankSettings {
     }
 }
 
+/// System One 判定后端配置（LLM_RERANK_BACKEND=systemone 时启用）。
+///
+/// 与 `[llm]` 的 chat 后端并存：chat 后端让模型输出编号列表，
+/// 判定后端让每个候选独立拿一个 0–1 相关概率——后者排序更稳
+/// （见 `systemone.rs` 模块注释里的实测对比）。
+#[derive(Debug, Clone)]
+pub struct SystemOneSettings {
+    pub enabled: bool,
+    pub base_url: String,
+    pub api_key: Option<String>,
+    pub model: String,
+    /// 覆盖默认判定问题；留空用内置 DEFAULT_QUESTION。
+    pub instructions: Option<String>,
+    pub doc_chars: usize,
+    pub timeout_seconds: f64,
+}
+
+impl SystemOneSettings {
+    fn from_env() -> Self {
+        Self {
+            enabled: var_bool("LLM_RERANK_BACKEND_SYSTEMONE", false),
+            base_url: var("SYSTEMONE_BASE_URL")
+                .unwrap_or_else(|| "http://127.0.0.1:8905/v1".into()),
+            api_key: var("SYSTEMONE_API_KEY"),
+            model: var("SYSTEMONE_MODEL").unwrap_or_else(|| "jev-latest".into()),
+            instructions: var("SYSTEMONE_INSTRUCTIONS"),
+            doc_chars: var_parse("SYSTEMONE_DOC_CHARS", 2000usize),
+            timeout_seconds: var_parse("SYSTEMONE_TIMEOUT_SECONDS", 60.0f64),
+        }
+    }
+}
+
 /// LLM 配置（LLM 重排 / 查询改写 / 意图分类共用）。
 #[derive(Debug, Clone)]
 pub struct LlmSettings {
@@ -244,6 +220,8 @@ pub struct LlmSettings {
     pub snippet_chars: usize,
     pub tpm_limit: usize,
     pub timeout_seconds: f64,
+    /// System One 判定后端（可选，默认关）。
+    pub systemone: SystemOneSettings,
 }
 
 impl LlmSettings {
@@ -259,6 +237,7 @@ impl LlmSettings {
             snippet_chars: var_parse("LLM_SNIPPET_CHARS", 1600usize),
             tpm_limit: var_parse("LLM_TPM_LIMIT", 60_000usize),
             timeout_seconds: var_parse("LLM_TIMEOUT_SECONDS", 120.0f64),
+            systemone: SystemOneSettings::from_env(),
         }
     }
 }
@@ -384,7 +363,7 @@ pub struct WorkerSettings {
     pub max_retries: u32,
 }
 
-/// 向量后端选择：trivium（默认，单文件）| pgvector（PG 一体化，服务模式）。
+/// 向量后端选择：pgvector（默认，PG 一体化）| trivium（服务模式单文件）。
 #[derive(Debug, Clone)]
 pub struct VectorBackendSettings {
     pub backend: String,
@@ -396,13 +375,12 @@ pub struct VectorBackendSettings {
 impl VectorBackendSettings {
     fn from_env() -> Self {
         Self {
-            backend: var("VECTOR_BACKEND").unwrap_or_else(|| "trivium".into()),
+            backend: var("VECTOR_BACKEND").unwrap_or_else(|| "pgvector".into()),
             lexical: var("PGVECTOR_LEXICAL").unwrap_or_else(|| "gated".into()),
         }
     }
 }
 
-/// Redis 配置（服务模式任务队列；个人模式不用）。
 #[derive(Debug, Clone)]
 pub struct RedisSettings {
     pub url: String,
@@ -421,7 +399,7 @@ impl RedisSettings {
 impl WorkerSettings {
     fn from_env() -> Self {
         Self {
-            enabled: var_bool("WORKER_ENABLED", false), // 个人模式默认关闭（同步索引）
+            enabled: var_bool("WORKER_ENABLED", true),
             concurrency: var_parse("WORKER_CONCURRENCY", 2usize),
             max_retries: var_parse("WORKER_MAX_RETRIES", 3u32),
         }

@@ -1,15 +1,24 @@
 # OpenContextEngine（Rust 版）多阶段构建。
 #
 # 阶段 1（builder）：cargo build --release。
-# - 静态嵌入模型（Model2Vec）走 HF 缓存或网络下载，构建期不依赖本地模型
+# - 嵌入走 OpenAI 兼容 API，构建期不需要模型文件
 # - sqlx 用运行时查询（无 query! 宏），无 DATABASE_URL 构建期依赖
 #
 # 阶段 2（runtime）：仅拷贝二进制 + CA 证书。
-# - 二进制自带 tree-sitter 语法（静态链接）、rusqlite bundled SQLite
+# - 二进制自带 tree-sitter 语法（静态链接）
 # - TriviumDB 单文件向量库在运行时创建（挂载卷）
 #
 # 构建：docker build -f rust/Dockerfile -t oce-rust .
 # 平台注意：默认按构建机架构；交叉编译用 buildx --platform。
+
+FROM node:24-slim AS admin-builder
+WORKDIR /build
+COPY .npmrc ./
+COPY admin/package.json admin/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY admin/vite.config.js ./
+COPY admin/site ./site
+RUN npm run build
 
 FROM rust:1.97-slim AS builder
 
@@ -27,15 +36,14 @@ COPY rust/crates/oce-core/Cargo.toml crates/oce-core/Cargo.toml
 COPY rust/crates/oce-infra/Cargo.toml crates/oce-infra/Cargo.toml
 COPY rust/crates/oce-app/Cargo.toml crates/oce-app/Cargo.toml
 COPY rust/crates/oce-server/Cargo.toml crates/oce-server/Cargo.toml
-COPY rust/crates/oce-bench/Cargo.toml crates/oce-bench/Cargo.toml
 
 # 占位 src 让 cargo 能解析 workspace（真源码下一层覆盖触发重编译）
-RUN mkdir -p crates/oce-core/src crates/oce-infra/src crates/oce-app/src crates/oce-server/src crates/oce-bench/src \
+RUN mkdir -p crates/oce-core/src crates/oce-infra/src crates/oce-app/src crates/oce-server/src \
     && echo "pub fn _placeholder() {}" > crates/oce-core/src/lib.rs \
     && echo "pub fn _placeholder() {}" > crates/oce-infra/src/lib.rs \
     && echo "pub fn _placeholder() {}" > crates/oce-app/src/lib.rs \
-    && echo "fn main() {}" > crates/oce-server/src/main.rs     && touch crates/oce-server/src/lib.rs crates/oce-server/src/mcp.rs crates/oce-server/src/routes.rs crates/oce-server/src/schemas.rs \
-    && echo "fn main() {}" > crates/oce-bench/src/main.rs
+    && echo "fn main() {}" > crates/oce-server/src/main.rs \
+    && touch crates/oce-server/src/lib.rs crates/oce-server/src/routes.rs crates/oce-server/src/schemas.rs
 
 RUN cargo build --release -p oce-server
 
@@ -61,6 +69,8 @@ RUN useradd --system --create-home --shell /usr/sbin/nologin oce
 RUN mkdir -p /var/lib/oce && chown oce:oce /var/lib/oce
 
 COPY --from=builder /build/target/release/oce /usr/local/bin/oce
+COPY --from=admin-builder --chown=oce:oce /build/dist /opt/oce/admin/dist
+ENV OCE_ADMIN_UI_DIR=/opt/oce/admin/dist
 
 USER oce
 WORKDIR /var/lib/oce

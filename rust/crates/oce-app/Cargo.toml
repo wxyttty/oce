@@ -16,7 +16,4 @@ hex = { workspace = true }
 tracing = { workspace = true }
 chrono = { workspace = true }
 async-trait = { workspace = true }
-ignore = "0.4"
-rayon = { workspace = true }
-rusqlite = { workspace = true }
 sqlx = { workspace = true }

@@ -17,7 +17,9 @@
 //!
 //! scope 过滤（OCE 的核心查询模式：blob_name IN 数百哈希）是 pgvector 的
 //! 已知弱项：HNSW 先 ANN 后过滤会欠返回。缓解：
-//! - `SET hnsw.iterative_scan = relaxed`（0.8.0+，过滤后不足时继续扫描）
+//! - 每次检索按 LIMIT 抬高 `hnsw.ef_search`（默认 40 不随 LIMIT 扩容，
+//!   不设则要 360 行只回约 40 行）
+//! - 扩展 ≥ 0.8.0 时打开 `hnsw.iterative_scan = relaxed_order`
 //! - blob_name btree 支持过滤下推
 
 use async_trait::async_trait;
@@ -31,6 +33,48 @@ use std::sync::Mutex;
 
 fn pg_err(e: sqlx::Error) -> OceError {
     OceError::new(e.to_string(), "PgVectorError")
+}
+
+/// `extversion` 形如 `0.8.7`；能解析出前两段即按 (major, minor) 比较。
+fn ext_version_at_least(raw: &str, major: u32, minor: u32) -> bool {
+    let mut parts = raw.split('.').map(|seg| {
+        seg.chars()
+            .take_while(char::is_ascii_digit)
+            .collect::<String>()
+            .parse::<u32>()
+            .ok()
+    });
+    let found = (
+        parts.next().flatten().unwrap_or(0),
+        parts.next().flatten().unwrap_or(0),
+    );
+    found >= (major, minor)
+}
+
+/// 让 HNSW 的扫描宽度跟得上 LIMIT。
+///
+/// `hnsw.ef_search`（默认 40）是 HNSW 候选列表长度，LIMIT 更大也不会自动扩容，
+/// 因此「放大 3 倍再后过滤」这条思路在 pgvector 上不成立：要 360 行实际只回约
+/// 40 行，过滤后更少。这里按 LIMIT 抬高 ef_search（上限 1000，pgvector 的合法
+/// 区间），并在 0.8.0+ 打开 iterative_scan——过滤导致结果不足时继续扫索引。
+async fn tune_hnsw(
+    conn: &mut sqlx::PgConnection,
+    limit: usize,
+    iterative_scan: bool,
+) -> OceResult<()> {
+    let ef_search = limit.clamp(40, 1000).to_string();
+    let sql = if iterative_scan {
+        "SELECT set_config('hnsw.ef_search', $1, false), \
+                set_config('hnsw.iterative_scan', 'relaxed_order', false)"
+    } else {
+        "SELECT set_config('hnsw.ef_search', $1, false)"
+    };
+    sqlx::query(sql)
+        .bind(ef_search)
+        .execute(&mut *conn)
+        .await
+        .map_err(pg_err)?;
+    Ok(())
 }
 
 /// 建表 DDL（幂等）。维度在打开时确定，vector 列用占位维度后 ALTER 不改——
@@ -98,9 +142,10 @@ impl LexicalMode {
 pub struct PgVectorStore {
     pool: PgPool,
     /// 模型指纹（打开时校验，fail-closed）。
-    model_fingerprint: String,
     /// 词法路模式：off | gated（仅标识符）| full（全 query 文本）。
     lexical: LexicalMode,
+    /// 扩展是否支持 `hnsw.iterative_scan`（0.8.0+）；低版本设置该 GUC 会报错。
+    iterative_scan: bool,
     /// node_count / kind_stats 缓存（写路径更新，读路径无锁快照）。
     stats_cache: Mutex<(usize, usize)>, // (chunk_count, path_count)
 }
@@ -112,7 +157,12 @@ impl PgVectorStore {
         model_fingerprint: String,
         lexical: LexicalMode,
     ) -> Result<Self, String> {
-        // 扩展存在性检查（镜像 TriviumDB 维度校验的 fail-closed 风格）
+        // pgvector 镜像只提供扩展文件，不负责在目标库中启用；启动时幂等建扩展。
+        sqlx::raw_sql("CREATE EXTENSION IF NOT EXISTS vector")
+            .execute(&pool)
+            .await
+            .map_err(|e| format!("创建 pgvector 扩展失败: {e}"))?;
+
         let has_ext: bool = sqlx::query_scalar(
             "SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname = 'vector')",
         )
@@ -125,6 +175,11 @@ impl PgVectorStore {
                     .into(),
             );
         }
+        let ext_version: String =
+            sqlx::query_scalar("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+                .fetch_one(&pool)
+                .await
+                .map_err(|e| format!("读取 pgvector 版本失败: {e}"))?;
 
         // 建表幂等（首启 / 升级）；指纹校验在其后（表已存在才能读）
         sqlx::raw_sql(&schema_sql(dim_of(&model_fingerprint)))
@@ -161,8 +216,8 @@ impl PgVectorStore {
 
         let store = Self {
             pool,
-            model_fingerprint,
             lexical,
+            iterative_scan: ext_version_at_least(&ext_version, 0, 8),
             stats_cache: Mutex::new((0, 0)),
         };
         store.refresh_stats_cache().await;
@@ -286,6 +341,8 @@ impl SearchStore for PgVectorStore {
              ORDER BY embedding <=> $1::vector
              LIMIT {limit}"
         );
+        let mut conn = self.pool.acquire().await.map_err(pg_err)?;
+        tune_hnsw(&mut conn, limit, self.iterative_scan).await?;
         let mut q = sqlx::query_as::<
             _,
             (String, String, String, String, i32, i32, f32),
@@ -294,7 +351,10 @@ impl SearchStore for PgVectorStore {
         if next_param == 2 {
             q = q.bind(allowed_blob_names.unwrap().to_vec());
         }
-        let rows = q.fetch_all(&self.pool).await.map_err(pg_err)?;
+        let mut rows = q.fetch_all(&mut *conn).await.map_err(pg_err)?;
+        // relaxed_order 的迭代扫描不保证严格距离序；下游按 rank 融合，
+        // 这里恢复成 score 降序，保持与不开迭代扫描时一致的结果契约。
+        rows.sort_by(|a, b| b.6.total_cmp(&a.6));
         let mut hits: Vec<SearchHit> = rows
             .into_iter()
             .filter(|r| r.6 >= vector_threshold)
@@ -468,11 +528,14 @@ impl PathSearchStore for PgVectorStore {
              ORDER BY embedding <=> $1::vector
              LIMIT {top_k}"
         );
+        let mut conn = self.pool.acquire().await.map_err(pg_err)?;
+        tune_hnsw(&mut conn, top_k, self.iterative_scan).await?;
         let mut q = sqlx::query_as::<_, (String, String, f32)>(&sql).bind(&qv);
         if next_param == 2 {
             q = q.bind(allowed_blob_names.unwrap().to_vec());
         }
-        let rows = q.fetch_all(&self.pool).await.map_err(pg_err)?;
+        let mut rows = q.fetch_all(&mut *conn).await.map_err(pg_err)?;
+        rows.sort_by(|a, b| b.2.total_cmp(&a.2));
         Ok(rows
             .into_iter()
             .map(|(path, blob_name, score)| PathSearchResult {

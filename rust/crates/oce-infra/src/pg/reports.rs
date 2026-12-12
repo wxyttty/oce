@@ -1,4 +1,4 @@
-//! PostgreSQL 报表只读聚合（与 SQLite 版 `sqlite/reports.rs` 对齐）。
+//! PostgreSQL 报表只读聚合。
 //!
 //! 约定不变：SQL 只做窗口过滤与基础聚合；分桶（hour/day 截断）与分位数在 Rust 侧
 //! 计算（跨方言可移植）；报表是旁路只读路径，任何单表查询失败降级为空结果。
@@ -16,11 +16,7 @@ use oce_core::reports::{
 use sqlx::PgPool;
 use std::collections::HashMap;
 
-fn pg_err(e: sqlx::Error) -> OceError {
-    OceError::new(e.to_string(), "PgError")
-}
-
-/// 排序数组的最近邻分位（与 Python _percentile / SQLite 版一致）。
+/// 排序数组的最近邻分位。
 fn percentile(sorted: &[i64], p: u32) -> i64 {
     if sorted.is_empty() {
         return 0;

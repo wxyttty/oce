@@ -1,4 +1,4 @@
-//! PostgreSQL Blob/Staging/Chunk/Symbol 仓储。与 SQLite 版（`sqlite/repos.rs`）
+//! PostgreSQL Blob/Staging/Chunk/Symbol 仓储。
 //! 语义逐条对齐（UPSERT 列集、孤儿 chunk 清理、staging 幂等写入、批量事务）。
 
 use async_trait::async_trait;
@@ -93,7 +93,7 @@ async fn load_chunks(pool: &PgPool, blob_name: &str) -> OceResult<Vec<ChunkRef>>
         .collect())
 }
 
-/// 符号预提取（与 SQLite 版 extract_symbols_parallel 同构：≥8 块并行）。
+/// 符号预提取（≥8 块并行）。
 fn extract_symbols_parallel(chunks: &[Chunk]) -> Vec<(String, String, String, i64, i64)> {
     let extract_all = |chunk: &Chunk| {
         oce_core::symbol::SymbolExtractor::extract_symbols(
@@ -120,7 +120,7 @@ fn extract_symbols_parallel(chunks: &[Chunk]) -> Vec<(String, String, String, i6
     }
 }
 
-/// 单事务批量写 chunks + symbols + blob_chunks（与 SQLite insert_chunks_and_symbols 对齐）。
+/// 单事务批量写 chunks + symbols + blob_chunks。
 async fn insert_chunks_and_symbols(
     tx: &mut sqlx::PgConnection,
     blob_name: &str,
@@ -128,7 +128,7 @@ async fn insert_chunks_and_symbols(
 ) -> OceResult<()> {
     // 符号提取是正则密集的 CPU 工作：事务外并行预提取，事务内只做批量写入。
     // UNNEST 批量：逐条 INSERT 的网络往返是 PG 后端 stage1 的主要瓶颈
-    // （~1ms RTT × 数百条 = 数百 ms/批，实测比 SQLite 慢 10-100 倍）。
+    // （~1ms RTT × 数百条 = 数百 ms/批）。
     let symbol_values = extract_symbols_parallel(chunks);
 
     let hashes: Vec<String> = chunks.iter().map(|c| c.content_hash.clone()).collect();
@@ -571,7 +571,7 @@ impl BlobRepository for PgBlobRepository {
         Ok(())
     }
 
-    /// 批量保存多个 blob 的切块结果：单事务（SQLite 版逐 blob 转发，PG 版合并）。
+    /// 批量保存多个 blob 的切块结果：单事务合并写入。
     async fn save_chunks_many(&self, batches: &[(String, Vec<Chunk>)]) -> OceResult<()> {
         if batches.is_empty() {
             return Ok(());

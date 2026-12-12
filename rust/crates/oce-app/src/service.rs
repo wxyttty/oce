@@ -62,8 +62,8 @@ pub struct RetrievalApplication {
     pub retrieval_audit_enabled: bool,
     /// 是否落 query 原文（隐私敏感，默认关；开启后供慢查询/空回报表展示）
     pub store_query_text: bool,
-    /// 任务队列（服务模式 Redis；个人模式进程内；None=同步索引）
-    pub queue: Option<Arc<dyn oce_core::queue::Queue>>,
+    /// 任务队列（服务模式 Redis，随容器装配启动）
+    pub queue: Arc<dyn oce_core::queue::Queue>,
 }
 
 impl RetrievalApplication {
@@ -76,7 +76,7 @@ impl RetrievalApplication {
         metrics: Option<Arc<dyn MetricsSink>>,
         retrieval_audit_enabled: bool,
         store_query_text: bool,
-        queue: Option<Arc<dyn oce_core::queue::Queue>>,
+        queue: Arc<dyn oce_core::queue::Queue>,
     ) -> Self {
         Self {
             indexing,
@@ -99,7 +99,7 @@ impl RetrievalApplication {
         classify_blob_status(self.blob_repo.as_ref(), blob_names).await
     }
 
-    /// 批量上传：ingest（轻量元数据）→ 同步 embed_pending（个人模式无队列）。
+    /// 批量上传：ingest（轻量元数据）→ 同步嵌入。
     /// checkpoint_id 非空时把本次 blob 登记进已有链。
     pub async fn batch_upload(
         &self,
@@ -108,7 +108,7 @@ impl RetrievalApplication {
     ) -> OceResult<BatchUploadResult> {
         // ingest 并发：blob 间相互独立（内容寻址，无顺序依赖）。
         // PG 后端每次 ingest 是 3 个网络往返（get/save/staging），串行 32-blob
-        // 批次 = ~100 RTT；SQLite 连接互斥下并发退化为串行，行为不变。
+        // 批次 = ~100 RTT；有界并发避免打满连接池。
         // 有界并发（8）：避免大仓库上传把 PG 连接池打满。
         // 返回顺序必须与输入一致（ACE 兼容：客户端按位置对应上传文件），
         // JoinSet 完成序无序——带下标收集后按输入序重排。
@@ -428,75 +428,53 @@ impl RetrievalApplication {
         Ok(())
     }
 
-    /// 查有 staging 但长时间未处理的 pending blob（requeue-stale 用）。
-    /// 有队列时重新入队；无队列（同步索引模式）只返回条数。
+    /// 查有 staging 但长时间未处理的 pending blob，重新入队。
     pub async fn requeue_stale(&self, stale_hours: i64, limit: usize) -> OceResult<usize> {
-        let stale = self
-            .blob_repo
-            .find_stale_with_staging(stale_hours, limit)
-            .await?;
-        if let Some(queue) = &self.queue {
-            for blob_name in &stale {
-                queue.enqueue(blob_name).await?;
-            }
+        let stale = self.blob_repo.find_stale_with_staging(stale_hours, limit).await?;
+        for blob_name in &stale {
+            self.queue.enqueue(blob_name).await?;
         }
         Ok(stale.len())
     }
 
-    /// 队列状态（无队列：enabled=false，db_pending 仍真实）。
     pub async fn queue_status(&self) -> OceResult<QueueStatus> {
         let pending = self.blob_repo.list_pending_names().await?;
-        match &self.queue {
-            None => Ok(QueueStatus {
-                enabled: false,
-                main_size: 0,
-                inflight: 0,
-                db_pending: pending.len(),
-            }),
-            Some(queue) => Ok(QueueStatus {
-                enabled: true,
-                main_size: queue.size().await? as usize,
-                inflight: queue.inflight_set().await?.len(),
-                db_pending: pending.len(),
-            }),
-        }
+        Ok(QueueStatus {
+            enabled: true,
+            main_size: self.queue.size().await? as usize,
+            inflight: self.queue.inflight_set().await?.len(),
+            db_pending: pending.len(),
+        })
     }
 
-    /// 重置队列，使其与 DB 的 pending blob 一致（对应 ResetQueueCommand）。
     /// mode="purge" 清空重投；"sync" 以 DB 为准剔除无效项；requeue=false 只清理不投递。
     pub async fn reset_queue(&self, mode: &str, requeue: bool) -> OceResult<QueueResetResult> {
-        let Some(queue) = &self.queue else {
-            return Ok(QueueResetResult::default());
-        };
         let pending: std::collections::HashSet<String> =
             self.blob_repo.list_pending_names().await?.into_iter().collect();
         let removed = if mode == "purge" {
-            queue.purge().await? as usize
+            self.queue.purge().await? as usize
         } else {
-            queue.retain(&pending).await? as usize
+            self.queue.retain(&pending).await? as usize
         };
         let mut requeued = 0usize;
         if requeue {
-            let inflight = queue.inflight_set().await?;
+            let inflight = self.queue.inflight_set().await?;
             for blob_name in pending.difference(&inflight) {
-                queue.enqueue(blob_name).await?;
+                self.queue.enqueue(blob_name).await?;
                 requeued += 1;
             }
         }
         Ok(QueueResetResult {
             removed,
             requeued,
-            queue_size: queue.size().await? as usize,
+            queue_size: self.queue.size().await? as usize,
             db_pending: pending.len(),
         })
     }
 
-    /// GC 跳过在飞项（与 Python GcCommandHandler 的 inflight 语义对齐）。
+    /// GC 跳过在飞项。
     async fn inflight_set(&self) -> std::collections::HashSet<String> {
-        match &self.queue {
-            Some(queue) => queue.inflight_set().await.unwrap_or_default(),
-            None => std::collections::HashSet::new(),
-        }
+        self.queue.inflight_set().await.unwrap_or_default()
     }
 }
 

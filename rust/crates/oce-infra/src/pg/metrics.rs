@@ -1,4 +1,4 @@
-//! PostgreSQL 监控 sink：批量缓冲 + 异步落库（与 SQLite 版 `sqlite/metrics.rs` 对齐）。
+//! PostgreSQL 监控 sink：批量缓冲 + 异步落库。
 //! 旁路且非阻塞：采集失败只跳过，不影响检索主链路。
 
 use oce_core::metrics::{

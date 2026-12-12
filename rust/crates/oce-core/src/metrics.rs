@@ -3,7 +3,7 @@
 
 use crate::search::RetrievalAudit;
 
-/// /admin/stats 读模型（从 infra 迁入 core：PG 实现与 SQLite 实现共享）。
+/// /admin/stats 读模型（PG 实现消费）。
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct MonitoringStats {
     pub api_calls: ApiCallStats,
@@ -48,7 +48,7 @@ pub struct ResourceSnapshot {
     pub disk_data_bytes: u64,
 }
 
-/// 监控窗口统计读端口（infra 提供 SQLite/PG 实现）。
+/// 监控窗口统计读端口（infra 提供 PG 实现）。
 #[async_trait::async_trait]
 pub trait MonitoringStatsReader: Send + Sync {
     async fn stats(&self, window_hours: u32) -> MonitoringStats;

@@ -212,6 +212,62 @@ pub trait VectorIndex: Send + Sync {
     async fn upsert(&self, items: Vec<VectorUpsert>) -> OceResult<u64>;
 
     async fn delete(&self, blob_names: &[String]) -> OceResult<()>;
+
+    /// 按整篇来源写入文档（文档子系统后端专用）。
+    ///
+    /// 默认实现返回 `Unsupported`：只有具备文档结构能力的引擎
+    /// （TriviumDB 0.9.x 文档子系统）才实现。调用方必须先写
+    /// `upsert` 建向量节点，再用本方法把同一批节点组织成文档结构与
+    /// 位置索引；返回 `None` 表示后端不支持，调用方静默回退纯向量路径。
+    async fn upsert_documents(&self, _docs: Vec<DocumentUpsert>) -> OceResult<Option<u64>> {
+        Ok(None)
+    }
+
+    /// 按来源删除整篇文档（连带结构与位置索引）。
+    async fn delete_documents(&self, _blob_names: &[String]) -> OceResult<()> {
+        Ok(())
+    }
+
+
+    /// 按 chunk 级 Calls 关系重建命名图。默认不支持。
+    async fn sync_call_graph(&self, _edges: Vec<CallEdge>) -> OceResult<Option<usize>> {
+        Ok(None)
+    }
+}
+
+/// 文档写入：一篇源文件 + 其 chunk 作为块（块携带向量表示）。
+#[derive(Clone)]
+pub struct DocumentUpsert {
+    pub blob_name: String,
+    pub path: String,
+    /// 整篇源文本。块的字节范围相对它计算。
+    pub content: String,
+    /// 整篇正文摘要（重算块边界前的一致性校验用）。
+    pub content_hash: String,
+    pub blocks: Vec<DocumentBlockInput>,
+}
+
+/// 文档块：一个 chunk 的字节范围 + 向量表示。
+#[derive(Clone)]
+pub struct DocumentBlockInput {
+    pub key: String,
+    pub kind: String,
+    pub start_byte: usize,
+    pub end_byte: usize,
+    /// 该块的检索表示节点；`None` 表示仅结构节点（无向量）。
+    pub node_id: Option<u64>,
+    pub vector: Vec<f32>,
+    pub payload: serde_json::Value,
+}
+
+/// 一条跨 chunk 的静态调用边（`relation.rs` 的 `Calls` 输出）。
+#[derive(Clone)]
+pub struct CallEdge {
+    pub source_blob: String,
+    pub target_blob: String,
+    pub label: String,
+    pub weight: f32,
+    pub metadata: serde_json::Value,
 }
 
 /// 向量引擎统计端口（storage 报表 / workspace 状态用；只读旁路）。

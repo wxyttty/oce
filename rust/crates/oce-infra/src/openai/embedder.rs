@@ -26,7 +26,6 @@ pub struct OpenAIEmbedder {
     max_batch_chars: usize,
     max_input_chars: usize,
     input_overlap_chars: usize,
-    max_concurrency: usize,
     /// llama.cpp 后端专用：批量请求在单 slot 内串行；true 时拆批量
     /// 为并发单条请求利用服务端多 slot 并行。真 OpenAI 兼容 API 保持 false。
     single_request: bool,
@@ -93,7 +92,6 @@ impl OpenAIEmbedder {
             max_batch_chars,
             max_input_chars,
             input_overlap_chars,
-            max_concurrency,
             single_request,
             concurrency_gate: Arc::new(Semaphore::new(max_concurrency)),
             query_instruction: query_instruction.to_string(),

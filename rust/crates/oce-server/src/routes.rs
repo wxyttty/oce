@@ -6,7 +6,7 @@ use axum::{
     extract::{DefaultBodyLimit, Query, State},
     http::{HeaderMap, StatusCode},
     middleware::{self, Next},
-    response::{IntoResponse, Response},
+    response::{IntoResponse, Redirect, Response},
     routing::{get, post},
     Json, Router,
 };
@@ -17,7 +17,9 @@ use oce_core::reports::{
     TokensReport,
 };
 use serde_json::json;
+use std::path::PathBuf;
 use std::sync::Arc;
+use tower_http::services::ServeDir;
 
 /// 共享应用状态。
 #[derive(Clone)]
@@ -157,6 +159,12 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/admin/reports/resources", get(report_resources))
         .route("/admin/reports/storage", get(report_storage))
+        // 管理面板（Vue 3 + Element Plus；构建产物由 Rust 同源托管）
+        .nest_service(
+            "/admin/ui",
+            ServeDir::new(admin_ui_dir()),
+        )
+        .route("/admin", get(|| async { Redirect::permanent("/admin/ui/") }))
         // Meta
         .route("/health", get(health))
         .route("/version", get(version))
@@ -189,7 +197,7 @@ async fn api_call_metrics_middleware(
     if let Some(metrics) = &state.container.application.metrics {
         metrics.record_api_call(oce_core::metrics::ApiCallRecord {
             // 路由模板不可得时退化为请求路径（axum 0.8 无 route 模板暴露；
-            // 个人模式端点少，路径即模板，无动态段）
+            // 端点少，路径即模板，无动态段）
             endpoint: path.chars().take(128).collect(),
             method,
             status_code: status,
@@ -801,4 +809,18 @@ fn validation_error(message: &str) -> Response {
         Json(json!({"detail": [{"msg": message, "type": "missing"}]})),
     )
         .into_response()
+}
+
+/// 管理面板静态目录：环境变量优先，其次常见运行目录。
+fn admin_ui_dir() -> PathBuf {
+    if let Ok(dir) = std::env::var("OCE_ADMIN_UI_DIR") {
+        if !dir.is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+    ["admin/dist", "../admin/dist", "/opt/oce/admin/dist"]
+        .into_iter()
+        .map(PathBuf::from)
+        .find(|dir| dir.join("index.html").is_file())
+        .unwrap_or_else(|| PathBuf::from("admin/dist"))
 }
