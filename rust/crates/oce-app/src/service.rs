@@ -183,9 +183,16 @@ impl RetrievalApplication {
         freshness_wait_ms: u64,
     ) -> OceResult<RetrievalResult> {
         let started = Instant::now();
+        tracing::debug!(
+            "retrieve: start qlen={} added={} checkpoint={}",
+            information_request.chars().count(),
+            added_blobs.len(),
+            checkpoint_id.unwrap_or("")
+        );
         let scope = self
             .resolve_scope(checkpoint_id, added_blobs, deleted_blobs)
             .await?;
+        tracing::debug!("retrieve: scope resolved size={}", scope.len());
         let mut index = self.scope_readiness(&scope).await?;
         if index.pending > 0 && freshness_wait_ms > 0 {
             let deadline = Instant::now() + std::time::Duration::from_millis(freshness_wait_ms);

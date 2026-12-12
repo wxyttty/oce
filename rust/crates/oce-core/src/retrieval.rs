@@ -535,6 +535,7 @@ impl RetrievalPipeline {
         // 自证样本后 0.667，而查询覆盖率 0.886——「ranker 多自信」与「结果
         // 解释了问题没有」是两个问题，后者才是无答案检测的正确信号。
         // 标识符零命中 = 查询点名的东西不在这批代码里（可能真的没有）。
+        tracing::debug!("pipeline: search start qlen={}", query.chars().count());
         const WEAK_MATCH_HEAD: f32 = 0.30;
         let finish = |hits: Vec<SearchHit>, audit: Option<&mut RetrievalAudit>| {
             if let Some(a) = audit {
@@ -649,6 +650,7 @@ impl RetrievalPipeline {
             let _g = audit.as_deref_mut().map(|a| a.stage("exact"));
             self.recall_exact(query, allowed_blob_names).await
         };
+        tracing::debug!("pipeline: exact hits={}", exact_hits.len());
         if all_result_lists.is_empty() && exact_hits.is_empty() {
             return vec![];
         }
@@ -664,6 +666,7 @@ impl RetrievalPipeline {
             }
         }
 
+        tracing::debug!("pipeline: fuse start lists={}", all_result_lists.len());
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("fuse"));
             let graph = self
@@ -821,6 +824,7 @@ impl RetrievalPipeline {
             hits
         };
 
+        tracing::debug!("pipeline: post-rerank hits={}", hits.len());
         let hits = promote_symbol_endpoints(query, hits);
 
         {
@@ -909,7 +913,8 @@ impl RetrievalPipeline {
                 }
             };
             {
-                let selected_ref: &[SearchHit] = &selected;
+                tracing::debug!("pipeline: selected hits={}", selected.len());
+            let selected_ref: &[SearchHit] = &selected;
                 if self.related_symbols_enabled {
                     self.attach_related_symbols(
                         query,
