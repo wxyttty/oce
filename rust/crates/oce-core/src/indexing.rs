@@ -440,6 +440,7 @@ impl IndexingPipeline {
                 };
 
                 let content_hash = content_hash_of(&content);
+                let mut items: Vec<VectorUpsert> = Vec::with_capacity(chunks.len());
                 let mut blocks: Vec<DocumentBlockInput> = Vec::with_capacity(chunks.len());
                 // 行首字节偏移表：把 1-based 行区间换成字节范围。
                 let line_offsets = line_byte_offsets(&content);
@@ -452,6 +453,16 @@ impl IndexingPipeline {
                     else {
                         continue;
                     };
+                    items.push(VectorUpsert {
+                        chunk_id: chunk.chunk_id(),
+                        content_hash: chunk.content_hash.clone(),
+                        blob_name: chunk.blob_name.clone(),
+                        content: chunk.content.clone(),
+                        vector: vector.clone(),
+                        path: chunk.path.clone(),
+                        start_line: chunk.start_line,
+                        end_line: chunk.end_line,
+                    });
                     blocks.push(DocumentBlockInput {
                         key: chunk.chunk_id(),
                         kind: "chunk".into(),
@@ -472,6 +483,10 @@ impl IndexingPipeline {
                 if blocks.is_empty() {
                     continue;
                 }
+                // 先写 chunk 向量节点：upsert_documents 只负责文档结构，
+                // 不具备文档能力的后端（pgvector）默认返回 Unsupported。
+                // 漏掉这一步会让 chunk_vectors 为空，dense 召回对所有查询返回 0 条。
+                self.vector_index.upsert(items).await?;
                 self.vector_index
                     .upsert_documents(vec![DocumentUpsert {
                         blob_name: (*blob_name).to_string(),
