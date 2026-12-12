@@ -34,3 +34,7 @@ admin/dist/
 /package.json
 /bun.lock
 /node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
