@@ -1541,7 +1541,7 @@ fn cross_boundary_call_re() -> &'static regex::Regex {
     // 图扩展只在查询带跨端/链路结构时启用，把范围收回到真正的调用链题。
     RE.get_or_init(|| {
         regex::Regex::new(
-            r"调用链|完整流程|完整路径|完整执行|调用路径|前后端|前端.*后端|后端.*前端|call\s+chain|call\s+path",
+            r"调用链|完整流程|完整路径|完整执行|调用路径|调用关系|前后端|前端.*后端|后端.*前端|从\s*(?:ui|前端|界面|视图).*触发|call\s+chain|call\s+path",
         )
         .unwrap()
     })
