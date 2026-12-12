@@ -90,6 +90,7 @@ python3 scripts/bench-csp.py --benchmark-dir ../oce-benchmark \
 | 基线 | 默认值 | 164.78 | 78% | 0.868 | — |
 | 边际覆盖 | `RETRIEVAL_MARGINAL_COVERAGE_ENABLED=true` | 162.92 | 78% | 0.849 | 回退：net -1.86 |
 | 文件描述 | `RETRIEVAL_FILE_DESC_ENABLED=true` | 162.95 | 77% | 0.859 | 回退：net -1.83，file_exact 无变化 |
+| 图扩展 | `RETRIEVAL_GRAPH_EXPANSION_ENABLED=true` | cc 145.97（147.38） | 67%（68%） | 0.790（0.794） | 回退：call_chain +2.04 但 api_usage -3.17 |
 
 边际覆盖单开的分项变化：`architecture_understanding` +1.04、`cross_language` +1.12，
 但 `configuration_lookup` -3.03（Top-1 8→6）、`file_exact_match` -0.5，净负。
