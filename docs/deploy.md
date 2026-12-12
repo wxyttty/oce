@@ -127,3 +127,18 @@ docker compose -f docker-compose.service.yml up -d
 删除前确认 `oce_data` 与 `redis_data` 不要动。
 
 如果 `PG_VERSION` 已经是 19 且仍然报错，检查是否有 bind mount 或宿主目录直接挂到了 `/var/lib/postgresql`。
+## 重建向量索引
+
+改了嵌入模型、维度、`RETRIEVAL_FILE_DESC_ENABLED` 或切块器版本后，模型指纹变化，
+app 会以「向量索引模型指纹不匹配」拒绝启动。此时必须让旧向量失效：
+
+```bash
+docker compose -f docker-compose.service.yml exec -T postgres \
+  psql -U oce -d oce -c \
+  "DROP TABLE IF EXISTS chunk_vectors, path_vectors, vector_index_meta;
+   UPDATE blobs SET status='pending';"
+docker compose -f docker-compose.service.yml up -d --force-recreate app
+```
+
+`UPDATE blobs SET status='pending'` 不能省：`ingest` 对已存在的 Ready/Pending blob
+只 touch 不置回 pending，只删向量表再重传会导致索引静默为空。
