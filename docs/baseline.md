@@ -47,6 +47,17 @@ flask `22d92470`、cc-switch `40cac1a6`。脚本会用 `--no-lock-check` 之外�
 - 嵌入服务是远程 API 还是本地；远程 API 的耗时含网络往返，p95 不能与本地推理直接比。
 - 上传阶段耗时与查询阶段耗时分开记录。
 
+## 首次基线结果（2026-12-13）
+
+| 基准 | Top-1 | Mean nDCG@10 | 总分 |
+|---|---:|---:|---:|
+| flask | 78 / 100 | 0.868 | 164.78 / 200（82.4%） |
+| cc-switch | 69 / 100 | 0.799 | 148.92 / 200（74.5%） |
+
+完整报告与分类明细见 [`bench/runs/golden/baseline-20261213/`](../bench/runs/golden/baseline-20261213/README.md)。
+
+采集时关闭了 LLM 意图分类：`RETRIEVAL_INTENT_CLASSIFICATION_ENABLED=false`。开启它会为每条查询增加一次 LLM 往返，供应商抖动时单条请求可能挂到评测超时（实测 Q89 卡住，服务器 CPU 仅 0.6%，日志停在 `LLM request`）。
+
 ## 不要做的事
 
 - 不要在同一批里同时改多个参数，否则分差无法归因。

@@ -15,8 +15,10 @@ rust/target/
 *.tdb.model
 *.tdb.wal
 
-# 评测产物
+# 评测产物（golden 基线入版本控制）
 bench/runs/
+!bench/runs/golden/
+!bench/runs/golden/**
 
 # IDE / OS
 .DS_Store
