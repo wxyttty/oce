@@ -354,6 +354,7 @@ impl RetrievalEnvSettings {
             "RETRIEVAL_FILE_SATURATION_DECAY",
             inner.file_saturation_decay,
         );
+        inner.rerank_input_k = var_parse("RETRIEVAL_RERANK_INPUT_K", inner.rerank_input_k);
         inner.intent_timeout_seconds = var_parse(
             "RETRIEVAL_INTENT_TIMEOUT_SECONDS",
             inner.intent_timeout_seconds,

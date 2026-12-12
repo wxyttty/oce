@@ -715,6 +715,19 @@ impl RetrievalPipeline {
         // （实测：171 行答案 chunk 重排分 0.984 但被成本归一挤出窗口，
         // 同分的 44 行窗口增益是其 1.66 倍）。这是对方「实体打分 + 原子
         // span 打包」的无重建索引近似。
+        // rerank 输入深度（RETRIEVAL_RERANK_INPUT_K）：召回池 != 重排池。
+        // 尾部候选在重排后仍保留融合分（~0.01），与重排分（0–1）不可比，
+        // 实际上等于被淘汰；直接在这里截断，省请求也避免混合分进入选择器。
+        let hits = if self.settings.rerank_input_k > 0
+            && hits.len() > self.settings.rerank_input_k
+        {
+            hits.into_iter()
+                .take(self.settings.rerank_input_k)
+                .collect()
+        } else {
+            hits
+        };
+
         let mut rerank_degraded: Option<String> = None;
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("rerank"));
