@@ -90,7 +90,8 @@ python3 scripts/bench-csp.py --benchmark-dir ../oce-benchmark \
 | 基线 | 默认值 | 164.78 | 78% | 0.868 | — |
 | 边际覆盖 | `RETRIEVAL_MARGINAL_COVERAGE_ENABLED=true` | 162.92 | 78% | 0.849 | 回退：net -1.86 |
 | 文件描述 | `RETRIEVAL_FILE_DESC_ENABLED=true` | 162.95 | 77% | 0.859 | 回退：net -1.83，file_exact 无变化 |
-| 图扩展 | `RETRIEVAL_GRAPH_EXPANSION_ENABLED=true` | cc 145.97（147.38） | 67%（68%） | 0.790（0.794） | 回退：call_chain +2.04 但 api_usage -3.17 |
+| 图扩展（全局） | `RETRIEVAL_GRAPH_EXPANSION_ENABLED=true` | cc 145.97 | 67% | 0.790 | 回退：call_chain +2.04 但 api_usage -3.17 |
+| 图扩展（门控 v2） | 全局开 + `0636a71` 结构门控 | cc 150.95、flask 161.83 | cc 70%、flask 76% | cc 0.809、flask 0.858 | 不采纳：cc +2.03 但 flask -2.95，合计 -0.92 |
 
 边际覆盖单开的分项变化：`architecture_understanding` +1.04、`cross_language` +1.12，
 但 `configuration_lookup` -3.03（Top-1 8→6）、`file_exact_match` -0.5，净负。
@@ -107,3 +108,15 @@ python3 scripts/bench-csp.py --benchmark-dir ../oce-benchmark \
 
 因此该类别实际可达上限是 8/10，基线 5/10。剩余可改进项是 Q01 `pyproject.toml`、
 Q02 `src/flask/__init__.py`、Q52 `LICENSE.txt`。
+### 图扩展门控 v2 分析
+
+分类器只要求「符号 + 动词」就把单点定位题判成 `CallChain`，图扩展随即引入
+同符号其它定义。加结构门控（`调用链`/`完整流程`/`前后端`/`从 UI 触发`/`调用关系`）
+后，cc-switch 的误伤消失，`call_chain` 由 13.26 升到 15.42（Q44 0.11→0.86）。
+
+但 flask 侧出现对称反例：`call_chain` 19.45→18.11、`configuration_lookup` 16.92→15.55，
+损失分散在 Q04/Q27/Q33/Q37/Q38/Q93 六题。
+
+结论：图扩展对多文件调用链题的实际收益不稳定，收益集中在单仓库少数题，
+损失分散在两仓库。当前默认保持关闭（`RETRIEVAL_GRAPH_EXPANSION_ENABLED=false`）。
+门控代码保留——它修正了分类器过宽导致的误触发，是后续再评估的正确起点。
