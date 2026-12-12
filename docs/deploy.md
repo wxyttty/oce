@@ -99,3 +99,31 @@ curl -fsS http://127.0.0.1:8986/version
 - 备份只需备份 `postgres_data` 卷（元数据与向量）和 `oce_data` 卷（配置、Trivium 文件）。
 - 不要用 `docker compose down -v`，它会删掉三个数据卷。
 - `scripts/deploy-update.sh` 是删除 PostgreSQL 数据卷后重建的脚本，不是常规更新脚本；全新部署不得运行。
+
+## 排障：`there appears to be PostgreSQL data in /var/lib/postgresql`
+
+这个报错说明卷里残留了旧版 PostgreSQL 的数据布局，不是配置写错。
+
+原因：PG18 之前镜像把数据卷挂在 `/var/lib/postgresql/data`，卷根就是 `PGDATA`；
+PG18+ 把卷挂在 `/var/lib/postgresql`，`PGDATA` 变成 `/var/lib/postgresql/19/docker`。
+所以旧卷根目录里的 `PG_VERSION` 会被新版 entrypoint 判定为“未升级的旧数据”并拒绝启动。
+
+确认：
+
+```bash
+./scripts/pg-volume-check.sh
+```
+
+若输出显示 `PG_VERSION`（值为 16 等旧主版本），说明是旧卷。本项目索引可从源码重建，直接重建卷：
+
+```bash
+cd /opt/oce
+docker compose -f docker-compose.service.yml down
+docker volume rm <目录名>_postgres_data
+docker compose -f docker-compose.service.yml up -d
+```
+
+卷名是 `<compose 项目名>_postgres_data`，项目名默认为仓库目录名。用 `docker volume ls | grep postgres` 确认。
+删除前确认 `oce_data` 与 `redis_data` 不要动。
+
+如果 `PG_VERSION` 已经是 19 且仍然报错，检查是否有 bind mount 或宿主目录直接挂到了 `/var/lib/postgresql`。
