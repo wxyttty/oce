@@ -1,0 +1,809 @@
+{
+  "config": "baseline-pg19-pgvector1.0",
+  "serviceBuild": "unknown",
+  "queries": [
+    {
+      "id": "Q01",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q02",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.5,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q03",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q04",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q05",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q06",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q07",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q08",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q09",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q10",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q11",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q12",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q13",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q14",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q15",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q16",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q17",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q18",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 0.8821211986607034,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q19",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q20",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q21",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q22",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 0.8599797111848092,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q23",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.6199062332840657,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q24",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 0.9502344167898356,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q25",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.6347817128907888,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q26",
+      "category": "cross_language",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q27",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.4796249331362629,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q28",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q29",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q30",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q31",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.9502344167898356,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q32",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q33",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q34",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q35",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.9238850086262381,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q36",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q37",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q38",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q39",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q40",
+      "category": "call_chain",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q41",
+      "category": "symbol_location",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q42",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q43",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q44",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q45",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q46",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q47",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q48",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q49",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q50",
+      "category": "symbol_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q51",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q52",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q53",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q54",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q55",
+      "category": "file_exact_match",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q56",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q57",
+      "category": "file_exact_match",
+      "top1": 0,
+      "ndcg": 0.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q58",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q59",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q60",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q61",
+      "category": "configuration_lookup",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q62",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q63",
+      "category": "configuration_lookup",
+      "top1": 0,
+      "ndcg": 0.2890648263178879,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q64",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 0.6701618871885437,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q65",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q66",
+      "category": "component_location",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q67",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q68",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q69",
+      "category": "component_location",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q70",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q71",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q72",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q73",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q74",
+      "category": "api_usage",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q75",
+      "category": "api_usage",
+      "top1": 0,
+      "ndcg": 0.5,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q76",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q77",
+      "category": "semantic_feature",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q78",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q79",
+      "category": "semantic_feature",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q80",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 0.8868854556705132,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q81",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q82",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q83",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q84",
+      "category": "error_handling",
+      "top1": 0,
+      "ndcg": 0.3333333333333333,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q85",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q86",
+      "category": "error_handling",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q87",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q88",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q89",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q90",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q91",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q92",
+      "category": "architecture_understanding",
+      "top1": 0,
+      "ndcg": 0.6309297535714575,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q93",
+      "category": "architecture_understanding",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q94",
+      "category": "cross_language",
+      "top1": 1,
+      "ndcg": 0.6844902635853806,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q95",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.6584645692843067,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q96",
+      "category": "cross_language",
+      "top1": 1,
+      "ndcg": 0.8597186998521972,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q97",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.5,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q98",
+      "category": "cross_language",
+      "top1": 1,
+      "ndcg": 1.0,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q99",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.6063228553749076,
+      "invalidLines": 0,
+      "coverage": null
+    },
+    {
+      "id": "Q100",
+      "category": "cross_language",
+      "top1": 0,
+      "ndcg": 0.6433224083306327,
+      "invalidLines": 0,
+      "coverage": null
+    }
+  ],
+  "total": 164.77856345813288,
+  "invalidLinesTotal": 0,
+  "reportSha256": "5eaf306c534ac2862b712b7a1c6cb86672dfa58fc63651a9fc52cec83e9a03ba"
+}

@@ -16,7 +16,7 @@ rust/target/
 *.tdb.wal
 
 # 评测产物（golden 基线入版本控制）
-bench/runs/
+bench/runs/*
 !bench/runs/golden/
 !bench/runs/golden/**
 
