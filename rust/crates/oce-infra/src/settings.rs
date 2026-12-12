@@ -150,8 +150,11 @@ pub struct RerankSettings {
     pub model: String,
     pub top_n: usize,
     pub min_score: f32,
-    /// 单次 rerank 请求文档数上限：超过则分批串行，全局重排后截断
+    /// 单次 rerank 请求文档数上限：超过则分批（默认串行），全局重排后截断
     pub max_docs: usize,
+    /// rerank 分批并发上限（`RERANK_BATCH_CONCURRENCY`，默认 1=串行）。
+    /// 本地大模型重排时并发过高会争 GPU，默认保持旧行为。
+    pub batch_concurrency: usize,
     /// 送入 rerank 端点的单篇文档字符上限：端点侧静默截断会改变打分，
     /// 因此在客户端显式截断（按 char 边界，不切断 UTF-8）
     pub doc_chars: usize,
@@ -169,6 +172,7 @@ impl RerankSettings {
             top_n: var_parse("RERANK_TOP_N", 10usize),
             min_score: var_parse("RERANK_MIN_SCORE", 0.05f32),
             max_docs: var_parse("RERANK_MAX_DOCS", 24usize),
+            batch_concurrency: var_parse("RERANK_BATCH_CONCURRENCY", 1usize),
             doc_chars: var_parse("RERANK_DOC_CHARS", 5000usize),
             timeout_seconds: var_parse("RERANK_TIMEOUT_SECONDS", 60.0f64),
         }

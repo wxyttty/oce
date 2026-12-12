@@ -424,6 +424,17 @@ impl OpenAILlmClient {
 /// provider 的 index 语义差异是 rerank 集成最经典的静默错误来源：缺行、重复 index、
 /// 越界 index 过去被 `filter_map` 丢掉，表现为"排序看起来没变"。这里改为整体失败——
 /// 调用方有熔断 + 保序回退，宁可不重排，也不把分数贴到错的文档上。
+/// 合并各批结果：分数降序，同分按原始全局索引升序（并发完成顺序不影响排名）。
+fn merge_rerank_parts(mut all: Vec<(usize, f32)>, top_n: usize) -> Vec<(usize, f32)> {
+    all.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.0.cmp(&b.0))
+    });
+    all.truncate(top_n);
+    all
+}
+
 fn validate_rerank_rows(
     data: &serde_json::Value,
     requested_rows: usize,
@@ -481,8 +492,10 @@ pub struct OpenAIReranker {
     model: String,
     top_n: usize,
     min_score: f32,
-    /// 单次请求文档数上限：超过则分批串行，全局重排后截断
+    /// 单次请求文档数上限：超过则分批，全局重排后截断
     max_docs: usize,
+    /// 分批并发上限（默认 1=串行）；跨查询共享实例，不按单次调用放大
+    batch_concurrency: usize,
     /// 单篇文档送入端点前的字符上限（端点侧静默截断不可控）
     doc_chars: usize,
     on_usage: Option<UsageCallback>,
@@ -498,6 +511,7 @@ impl OpenAIReranker {
         top_n: usize,
         min_score: f32,
         max_docs: usize,
+        batch_concurrency: usize,
         doc_chars: usize,
         timeout_seconds: f64,
         on_usage: Option<UsageCallback>,
@@ -514,6 +528,7 @@ impl OpenAIReranker {
             top_n,
             min_score,
             max_docs: max_docs.max(1),
+            batch_concurrency: batch_concurrency.max(1),
             doc_chars: doc_chars.max(200),
             on_usage,
             credential_id,
@@ -544,17 +559,43 @@ impl OpenAIReranker {
         // 超限时分批串行调用，全局索引重排后统一截断——
         // 分批不丢候选，只增加请求数。
         if documents.len() > self.max_docs {
+            // 偏移来自**输入位置**（批序号 × max_docs），不依赖上一批返回了多少行。
+            let batches: Vec<(usize, &[String])> = documents
+                .chunks(self.max_docs)
+                .enumerate()
+                .map(|(index, chunk)| (index * self.max_docs, chunk))
+                .collect();
+            let concurrency = self.batch_concurrency.max(1).min(batches.len());
             let mut all: Vec<(usize, f32)> = Vec::with_capacity(documents.len());
-            for chunk in documents.chunks(self.max_docs) {
-                let base = all.len(); // 本批在全局中的起始偏移
-                let part = self.rerank_once(query, chunk, None).await?;
-                all.extend(part.into_iter().map(|(i, s)| (i + base, s)));
+            // 按组提交并发（join_all 保序），不引入无界队列：
+            // 默认并发 1 时逐批串行，与旧行为一致。
+            for group in batches.chunks(concurrency) {
+                let mut futures = Vec::with_capacity(group.len());
+                for &(base, chunk) in group {
+                    futures.push(self.rerank_part(query, base, chunk));
+                }
+                for part in futures::future::join_all(futures).await {
+                    // 任一批失败：整次 rerank 报错，由检索层保序回退，不混部分结果。
+                    all.extend(part?);
+                }
             }
-            all.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-            all.truncate(top_n);
-            return Ok(all);
+            return Ok(merge_rerank_parts(all, top_n));
         }
         self.rerank_once(query, documents, Some(top_n)).await
+    }
+
+    /// 单批重排并把局部索引平移到全局。
+    async fn rerank_part(
+        &self,
+        query: &str,
+        base: usize,
+        chunk: &[String],
+    ) -> OceResult<Vec<(usize, f32)>> {
+        let part = self.rerank_once(query, chunk, None).await?;
+        Ok(part
+            .into_iter()
+            .map(|(index, score)| (index + base, score))
+            .collect())
     }
 
     /// 按 char 边界截断到 `doc_chars`；被截断的文档以省略号结尾，便于人工核查。
@@ -635,6 +676,14 @@ impl OpenAIReranker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn batch_merge_uses_global_index_on_ties() {
+        let merged = merge_rerank_parts(vec![(24, 0.9), (0, 0.9), (25, 0.95)], 10);
+        assert_eq!(merged[0], (25, 0.95));
+        assert_eq!(merged[1], (0, 0.9));
+        assert_eq!(merged[2], (24, 0.9));
+    }
 
     #[test]
     fn tri_state_bool_env_parsing() {

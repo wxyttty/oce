@@ -783,12 +783,14 @@ impl RetrievalPipeline {
         // 路径增强路保持文档中立（任何文件都可能是定位目标）。
         let meta_enabled = self.settings.meta_dir_penalty_enabled;
         let factor = |p: &str| source_priority_factor(p) * meta_dir_factor(meta_enabled, query, p);
-        let mut hits = apply_source_priority(hits, factor);
         // csp 借鉴的两路打分增强（默认权重 0=关）：文件一致性先把「多片段高分
         // 文件」的最高分片段抬上来，路径关键词再让查询里的技术词命中目录名。
+        // 必须在 apply_source_priority 之前——后者按 score×factor 重新排序，
+        // 加在它之后只会改分数、改不了顺序。
+        let mut hits = hits;
         crate::boosting::boost_file_coherence(&mut hits, self.settings.file_coherence_weight);
         crate::boosting::boost_path_keywords(&mut hits, query, self.settings.stem_boost_weight);
-        let hits = hits;
+        let hits = apply_source_priority(hits, factor);
 
         let use_llm_rerank = strategy
             .as_ref()
