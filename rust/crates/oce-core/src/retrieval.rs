@@ -990,10 +990,20 @@ impl RetrievalPipeline {
         // 嵌入服务故障冷却：冷却期内直接放弃语义召回（词法/结构路仍在），
         // 不再每次都等满超时
         if self.cooldowns.embed.is_down() {
+            tracing::debug!("embed cooldown active; semantic recall skipped");
             return vec![];
         }
         let query_vector = match self.embedder.embed_query(query).await {
-            Ok(v) => v,
+            Ok(v) => {
+                let norm: f32 = v.iter().map(|x| x * x).sum::<f32>().sqrt();
+                let finite = v.iter().all(|x| x.is_finite());
+                tracing::debug!(
+                    "query embed: dim={} norm={norm:.4} finite={finite} scope={:?}",
+                    v.len(),
+                    allowed_blob_names.map(|s| s.len())
+                );
+                v
+            }
             Err(exc) => {
                 self.cooldowns.embed.trip(COOLDOWN);
                 tracing::warn!("embed_query failed; semantic recall paused {COOLDOWN:?}: {exc}");
@@ -1011,7 +1021,10 @@ impl RetrievalPipeline {
             )
             .await
         {
-            Ok(hits) => hits,
+            Ok(hits) => {
+                tracing::debug!("vector recall: hits={} scope={:?}", hits.len(), allowed_blob_names.map(|s| s.len()));
+                hits
+            }
             Err(exc) => {
                 // 静默吞掉会让"整条查询零命中"看起来像检索质量差；
                 // 向量路失败必须留痕，否则无法区分故障和真的没有结果。
