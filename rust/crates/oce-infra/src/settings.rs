@@ -350,6 +350,10 @@ impl RetrievalEnvSettings {
             "RETRIEVAL_FILE_SATURATION_DECAY",
             inner.file_saturation_decay,
         );
+        inner.intent_timeout_seconds = var_parse(
+            "RETRIEVAL_INTENT_TIMEOUT_SECONDS",
+            inner.intent_timeout_seconds,
+        );
         Self {
             inner,
             // 回落链：显式 RETRIEVAL_QUERY_REWRITE_MODEL > LLM_MODEL > 内置默认。

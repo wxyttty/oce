@@ -114,6 +114,9 @@ pub struct RetrievalSettings {
     /// 文件饱和衰减（`RETRIEVAL_FILE_SATURATION_DECAY`，默认 1=关）。
     /// 文件内第 n 个片段分数乘 decay^n；取值 (0,1) 才生效。
     pub file_saturation_decay: f32,
+    /// 意图分类单次超时（`RETRIEVAL_INTENT_TIMEOUT_SECONDS`，默认 5s）。
+    /// 超时回退启发式，避免本地小模型把整次检索拖住。
+    pub intent_timeout_seconds: f64,
 }
 
 /// 图扩展的种子取样：每路召回只取头部这么多条做关系抽取。
@@ -165,6 +168,7 @@ impl Default for RetrievalSettings {
             file_coherence_weight: 0.0,
             stem_boost_weight: 0.0,
             file_saturation_decay: 1.0,
+            intent_timeout_seconds: 5.0,
         }
     }
 }

@@ -548,14 +548,21 @@ impl RetrievalPipeline {
         // 意图驱动的策略选择
         let mut strategy = None;
         if let Some(classifier) = &self.intent_classifier {
-            let intent = match classifier.classify(query).await {
-                Ok(i) => i,
-                Err(_) => LlmIntent::Feature, // 分类失败不阻断检索
+            // 本地小模型可能比嵌入慢一个量级，甚至偶发挂住。给分类单独设超时，
+            // 超时/失败都回退启发式（而不是硬套 Feature），检索不被分类拖住。
+            let timeout = std::time::Duration::from_secs_f64(
+                self.settings.intent_timeout_seconds.max(0.1),
+            );
+            let intent = match tokio::time::timeout(timeout, classifier.classify(query)).await {
+                Ok(Ok(intent)) => Some(intent),
+                Ok(Err(_)) | Err(_) => None,
             };
-            if let Some(audit) = audit.as_deref_mut() {
-                audit.intent = Some(intent.as_str().to_string());
+            if let Some(intent) = intent {
+                if let Some(audit) = audit.as_deref_mut() {
+                    audit.intent = Some(intent.as_str().to_string());
+                }
+                strategy = Some(get_strategy(intent));
             }
-            strategy = Some(get_strategy(intent));
         }
 
         // broad regime 触发（RETRIEVAL_BROAD_MODE_ENABLED 总闸）：LLM intent 判为
