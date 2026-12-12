@@ -23,6 +23,18 @@ USER_TEMPLATE = "\nQuery: {query}\nLabel:"
 
 VALID = set("SCRPFOM")
 
+CRITERIA = {
+    "S": "The query names a concrete code symbol (function, class or constant; backticks, snake_case, CamelCase or :: path) and asks where it is defined, what it registers or contains, or in which files it is used.",
+    "C": "The query asks for a full call chain, from X to Y, a call path, how something is triggered, a front-to-backend flow, or multi-step usage.",
+    "R": "The query asks how to call or use an API, or for a single-point usage location, without flow words.",
+    "P": "The query asks for a file, directory, configuration or manifest location; filenames and extensions are strong signals.",
+    "F": "The query describes a behavior or feature and asks where the logic is implemented, without naming a concrete symbol or file.",
+    "O": "The query asks for architecture, mechanism, scheduling, event handling, state management, or cross-language global structure.",
+    "M": "The query combines several conditions (and, as well as, plus) that require multiple changes or lookups.",
+}
+
+INSTRUCTIONS = "Classify the intent of this code-search query. Choose exactly one label. A concrete code symbol takes priority over filenames; single-point API usage is R, multi-step flow is C."
+
 
 def load_queries(path: Path):
     for line in path.read_text(encoding="utf-8-sig").splitlines():
@@ -33,7 +45,8 @@ def load_queries(path: Path):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--queries", nargs="+", required=True)
-    parser.add_argument("--base-url", required=True, help="OpenAI 兼容端点，如 http://host:8000/v1")
+    parser.add_argument("--backend", choices=["chat", "systemone"], default="chat")
+    parser.add_argument("--base-url", required=True, help="形如 http://host:8000/v1")
     parser.add_argument("--model", required=True)
     parser.add_argument("--api-key", default="EMPTY")
     parser.add_argument("--timeout", type=float, default=10.0)
@@ -48,23 +61,46 @@ def main() -> int:
         for path in args.queries:
             for query in load_queries(Path(path)):
                 t0 = time.perf_counter()
-                response = client.post(
-                    "/chat/completions",
-                    headers={"Authorization": f"Bearer {args.api_key}"},
-                    json={
-                        "model": args.model,
-                        "messages": [
-                            {"role": "system", "content": SYSTEM_PROMPT},
-                            {"role": "user", "content": USER_TEMPLATE.replace("{query}", query["query"])},
-                        ],
-                        "temperature": 0,
-                        "max_tokens": 2,
-                    },
-                )
+                if args.backend == "systemone":
+                    response = client.post(
+                        "/systemone",
+                        headers={"Authorization": f"Bearer {args.api_key}"},
+                        json={
+                            "model": args.model,
+                            "state": query["query"],
+                            "questions": {
+                                "intent": {
+                                    "type": "choice",
+                                    "instructions": INSTRUCTIONS,
+                                    "criteria": CRITERIA,
+                                }
+                            },
+                        },
+                    )
+                else:
+                    response = client.post(
+                        "/chat/completions",
+                        headers={"Authorization": f"Bearer {args.api_key}"},
+                        json={
+                            "model": args.model,
+                            "messages": [
+                                {"role": "system", "content": SYSTEM_PROMPT},
+                                {"role": "user", "content": USER_TEMPLATE.replace("{query}", query["query"])},
+                            ],
+                            "temperature": 0,
+                            "max_tokens": 2,
+                        },
+                    )
                 elapsed = int((time.perf_counter() - t0) * 1000)
                 label = ""
+                confidence = None
                 if response.status_code == 200:
-                    label = (response.json()["choices"][0]["message"]["content"] or "").strip()[:1].upper()
+                    if args.backend == "systemone":
+                        answer = (response.json().get("answers") or {}).get("intent") or {}
+                        label = (answer.get("choice") or "")[:1].upper()
+                        confidence = answer.get("confidence")
+                    else:
+                        label = (response.json()["choices"][0]["message"]["content"] or "").strip()[:1].upper()
                 if label not in VALID:
                     invalid += 1
                 else:
@@ -75,6 +111,7 @@ def main() -> int:
                         "category": query.get("category", "unknown"),
                         "query": query["query"],
                         "label": label,
+                        "confidence": confidence,
                         "elapsedMs": elapsed,
                         "status": response.status_code,
                     }
@@ -90,6 +127,7 @@ def main() -> int:
         bucket[row["label"] or "?"] = bucket.get(row["label"] or "?", 0) + 1
 
     payload = {
+        "backend": args.backend,
         "model": args.model,
         "queries": len(rows),
         "invalid": invalid,
@@ -104,8 +142,8 @@ def main() -> int:
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(
-        f"queries={len(rows)} invalid={invalid} p50={p50}ms p95={p95}ms "
-        f"labels={labels}"
+        f"backend={args.backend} queries={len(rows)} invalid={invalid} "
+        f"p50={p50}ms p95={p95}ms labels={labels}"
     )
     return 0
 
