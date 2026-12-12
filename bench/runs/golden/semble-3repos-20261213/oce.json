@@ -1,0 +1,751 @@
+{
+  "engine": "oce",
+  "datasetId": "semble@22a6c4c",
+  "baseUrl": "http://192.168.8.180:8986",
+  "config": "semble-ndcg",
+  "elapsedSeconds": 99.8,
+  "overall": {
+    "queries": 62,
+    "ndcg10": 0.891,
+    "ndcg5": 0.8744,
+    "byCategory": {
+      "architecture": 0.8747,
+      "semantic": 0.9182,
+      "symbol": 0.8404
+    }
+  },
+  "repos": {
+    "axum": {
+      "queries": 20,
+      "ndcg10": 0.828,
+      "ndcg5": 0.7946,
+      "byCategory": {
+        "architecture": 0.719,
+        "semantic": 0.9137,
+        "symbol": 0.6667
+      },
+      "blobs": 79,
+      "p50Ms": 677,
+      "skipped": []
+    },
+    "flask": {
+      "queries": 21,
+      "ndcg10": 0.8891,
+      "ndcg5": 0.8718,
+      "byCategory": {
+        "architecture": 0.9157,
+        "semantic": 0.877,
+        "symbol": 0.871
+      },
+      "blobs": 26,
+      "p50Ms": 685,
+      "skipped": []
+    },
+    "httpx": {
+      "queries": 21,
+      "ndcg10": 0.9531,
+      "ndcg5": 0.9531,
+      "byCategory": {
+        "architecture": 0.9447,
+        "semantic": 0.9745,
+        "symbol": 0.9262
+      },
+      "blobs": 24,
+      "p50Ms": 678,
+      "skipped": []
+    }
+  },
+  "detail": {
+    "axum": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.828,
+        "ndcg5": 0.7946,
+        "byCategory": {
+          "architecture": 0.719,
+          "semantic": 0.9137,
+          "symbol": 0.6667
+        },
+        "blobs": 79,
+        "p50Ms": 677,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "how axum Handler trait dispatches requests to async handler functions",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Router path_router implementation for storing and matching routes",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how extractors implement FromRequest and FromRequestParts",
+          "category": "architecture",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "Path extractor for capturing URL path parameters",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "State extractor for sharing application state across handlers",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Json extractor and response for deserializing and serializing JSON bodies",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how IntoResponse converts handler return values to HTTP responses",
+          "category": "architecture",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "from_fn middleware for wrapping handlers with async functions",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "error handling and how errors are converted to responses",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how axum nests routers and merges router trees",
+          "category": "architecture",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "Form extractor for parsing URL-encoded request bodies",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "WebSocket upgrade and handler",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how MethodRouter dispatches GET POST PUT DELETE by HTTP method",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "BoxedIntoRoute and type-erased route storage",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "parsing uploaded binary file parts from HTTP requests",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how axum maps Tower middleware layers onto the router",
+          "category": "semantic",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "rejection types and rejection responses for failed extractions",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Router",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "IntoResponse",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "FromRequest",
+          "category": "symbol",
+          "ranks": [],
+          "n_relevant": 1,
+          "ndcg10": 0.0,
+          "ndcg5": 0.0
+        }
+      ]
+    },
+    "flask": {
+      "summary": {
+        "queries": 21,
+        "ndcg10": 0.8891,
+        "ndcg5": 0.8718,
+        "byCategory": {
+          "architecture": 0.9157,
+          "semantic": 0.877,
+          "symbol": 0.871
+        },
+        "blobs": 26,
+        "p50Ms": 685,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "how are routes registered",
+          "category": "architecture",
+          "ranks": [
+            1,
+            4
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8772153153380493,
+          "ndcg5": 0.8772153153380493
+        },
+        {
+          "query": "request context handling",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "session management",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "blueprint registration",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "configuration loading",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "template rendering",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "error handlers",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "CLI commands",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "testing client",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "JSON response helpers",
+          "category": "semantic",
+          "ranks": [
+            1,
+            4
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8772153153380493,
+          "ndcg5": 0.8772153153380493
+        },
+        {
+          "query": "how does the application context push and pop around requests",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how does Flask select which error handler to invoke for an exception",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how is g used to store data scoped to the current request",
+          "category": "architecture",
+          "ranks": [
+            2,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6934264036172708,
+          "ndcg5": 0.6934264036172708
+        },
+        {
+          "query": "how are request lifecycle signals emitted",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how does Flask convert a view return value into a response object",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "Blueprint",
+          "category": "symbol",
+          "ranks": [
+            1,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "render_template",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Flask",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "session",
+          "category": "semantic",
+          "ranks": [
+            1,
+            9
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.7977228895450266,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "g",
+          "category": "semantic",
+          "ranks": [
+            10,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.7903864795495061,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how Blueprint inherits routing behaviour from its sansio base class",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        }
+      ]
+    },
+    "httpx": {
+      "summary": {
+        "queries": 21,
+        "ndcg10": 0.9531,
+        "ndcg5": 0.9531,
+        "byCategory": {
+          "architecture": 0.9447,
+          "semantic": 0.9745,
+          "symbol": 0.9262
+        },
+        "blobs": 24,
+        "p50Ms": 678,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "how are HTTP requests sent",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "authentication and credentials",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "connection pooling and transport",
+          "category": "semantic",
+          "ranks": [
+            1,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8503449055347546,
+          "ndcg5": 0.8503449055347546
+        },
+        {
+          "query": "URL parsing and construction",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "response decoding and content",
+          "category": "semantic",
+          "ranks": [
+            3,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "timeout configuration",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "cookie handling",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "multipart file upload",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "redirect following",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "error and exception types",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how does digest authentication handle the challenge-response flow",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how are keep-alive connections managed and reused",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how does streaming response body iteration work",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how are query parameters encoded into the URL",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how are retries and transport errors surfaced to the caller",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "DigestAuth",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "AsyncClient",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Timeout",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "HTTPStatusError",
+          "category": "symbol",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "URL",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how the HTTP transport backend sends requests over the wire",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    }
+  }
+}
