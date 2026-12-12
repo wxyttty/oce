@@ -1095,6 +1095,13 @@ impl RetrievalPipeline {
         ) {
             return Vec::new();
         }
+        // 分类只要求「符号 + 动词」，覆盖不了「某符号被谁调用」这类定义题：
+        // cc-switch api_usage 的 Q70/Q74/Q75 会因此被判成 CallChain，
+        // 图扩展加入同符号的其它定义后挤掉原本正确的单文件答案。
+        // 这里再要求跨端/链路结构信号，把范围收回到真正的调用链题。
+        if !cross_boundary_call_re().is_match(&query.to_lowercase()) {
+            return Vec::new();
+        }
         let Some(store) = self.exact_store.as_ref() else {
             return Vec::new();
         };
@@ -1526,6 +1533,18 @@ impl RetrievalPipeline {
             Err(_) => vec![],
         }
     }
+}
+
+fn cross_boundary_call_re() -> &'static regex::Regex {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    // 分类只要求「符号 + 动词」，覆盖不了「某符号被谁调用」这类单点定位题。
+    // 图扩展只在查询带跨端/链路结构时启用，把范围收回到真正的调用链题。
+    RE.get_or_init(|| {
+        regex::Regex::new(
+            r"调用链|完整流程|完整路径|完整执行|调用路径|前后端|前端.*后端|后端.*前端|call\s+chain|call\s+path",
+        )
+        .unwrap()
+    })
 }
 
 #[cfg(test)]
