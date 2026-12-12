@@ -1,4 +1,5 @@
-# OpenContextEngine（Rust 版）服务模式编排：PostgreSQL(pgvector) + Redis。
+# OpenContextEngine（Rust 版）服务模式编排：PostgreSQL 19 + pgvector 1.0.0 + Redis。
+# 镜像 tag 锁定 pgvector 扩展 1.0.0；PostgreSQL 19 数据目录与 PG16 不兼容，升级须重建 postgres_data 卷。
 #
 # 与 Python 版 docker-compose.yml 的差异：
 # - 默认 pgvector（PostgreSQL 一体化），可选 TriviumDB 单文件；无 etcd/minio/milvus 三个容器
@@ -40,8 +41,8 @@ services:
     restart: unless-stopped
 
   postgres:
-    # pgvector 镜像：VECTOR_BACKEND=pgvector 时向量列可用；trivium 后端不受影响
-    image: pgvector/pgvector:pg16
+    # pgvector 1.0.0 + PostgreSQL 19；VECTOR_BACKEND=pgvector 时向量列可用
+    image: pgvector/pgvector:1.0.0-pg19
     environment:
       POSTGRES_DB: oce
       POSTGRES_USER: oce

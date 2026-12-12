@@ -7,7 +7,7 @@
 OpenContextEngine（`oce`）是 ACE 兼容的代码检索服务，仓库只保留 Rust 实现，且只支持服务模式。
 
 - Rust workspace：`rust/crates/oce-core`（领域）、`oce-infra`（基础设施）、`oce-app`（应用）、`oce-server`（HTTP + CLI）。
-- 元数据存 PostgreSQL（sqlx），任务队列用 Redis，向量后端为 `pgvector` 或 TriviumDB 单文件。
+- 元数据存 PostgreSQL 19 + pgvector 1.0.0（sqlx），任务队列用 Redis，向量后端为 `pgvector`（默认）或 TriviumDB 单文件。
 - 检索主链路：dense + exact + path → source priority → LLM rerank → coverage select。
 - 模型凭据集中在 `model_credentials` 表，按 kind + status=active + 最小 priority 解析；无匹配行时回落环境变量（`EMBED_*` / `RERANK_*` / `LLM_*`）。
 - 运维面 `/admin/*` 使用独立 `ADMIN_API_KEY`（空则回落 `API_KEY`）。
@@ -73,5 +73,5 @@ uv run python scripts/run_retrieval_eval.py --repo-root <repo> --queries benchma
 ## 运行环境
 
 - Rust 1.85+。
-- `docker-compose.service.yml` 提供服务模式依赖：PostgreSQL（pgvector 镜像）与 Redis。
+- `docker-compose.service.yml` 提供服务模式依赖：PostgreSQL 19 + pgvector 1.0.0（镜像 `pgvector/pgvector:1.0.0-pg19`）与 Redis。PG19 数据目录与 PG16 不兼容，升级须重建 `postgres_data` 卷。
 - 评测数据集位于 `../oce-benchmark/benchmarks/`，结果写入其 `results/`（Git 忽略）。

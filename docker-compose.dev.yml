@@ -1,4 +1,4 @@
-# 服务模式集成测试依赖：PostgreSQL（pgvector 镜像）+ Redis。
+# 服务模式集成测试依赖：PostgreSQL 19 + pgvector 1.0.0 + Redis。
 # 启动：docker compose -f docker-compose.dev.yml up -d
 # 集成测试（默认 ignored）：
 #   OCE_PG_URL=postgres://oce:<password>@localhost:25432/oce cargo test -p oce-infra --test pg_integration -- --ignored
@@ -7,7 +7,7 @@
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:1.0.0-pg19
     container_name: postgres-dev
     environment:
       POSTGRES_DB: oce

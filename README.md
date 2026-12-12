@@ -9,7 +9,7 @@
 ```bash
 cd rust
 cargo build --release
-docker compose -f ../docker-compose.service.yml up -d postgres redis
+docker compose -f ../docker-compose.service.yml up -d postgres redis  # 镜像锁定 pgvector/pgvector:1.0.0-pg19
 ../target/release/oce init --data-dir ~/.oce/data
 # 编辑 ~/.oce/data/.env，填入 EMBED_API_KEY 等密钥
 ../target/release/oce serve --data-dir ~/.oce/data --host 127.0.0.1 --port 8986
