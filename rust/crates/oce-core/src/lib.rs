@@ -9,6 +9,7 @@
 //! 本 crate 只依赖纯逻辑；I/O（存储、HTTP、LLM）全部经 trait 注入。
 
 pub mod blob;
+pub mod boosting;
 pub mod broad;
 pub mod chain;
 pub mod chunk;

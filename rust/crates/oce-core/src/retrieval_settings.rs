@@ -105,6 +105,15 @@ pub struct RetrievalSettings {
     /// value() 的同款机制（0.5*relevance + 0.5*exp(-rank/8)），替代逆成本
     /// 奖励做「性价比」区分。>0 时 gain 混入 rank 项。
     pub selector_rank_weight: f32,
+    /// 文件一致性提升权重（`RETRIEVAL_FILE_COHERENCE_WEIGHT`，默认 0=关）。
+    /// 同文件多个片段都高分时提升其最高分片段，避免答案文件被单片段峰值埋没。
+    pub file_coherence_weight: f32,
+    /// 路径关键词提升权重（`RETRIEVAL_STEM_BOOST_WEIGHT`，默认 0=关）。
+    /// 查询里的 ASCII 词干命中路径片段（目录/文件名/camel 拆词）时加分。
+    pub stem_boost_weight: f32,
+    /// 文件饱和衰减（`RETRIEVAL_FILE_SATURATION_DECAY`，默认 1=关）。
+    /// 文件内第 n 个片段分数乘 decay^n；取值 (0,1) 才生效。
+    pub file_saturation_decay: f32,
 }
 
 /// 图扩展的种子取样：每路召回只取头部这么多条做关系抽取。
@@ -153,6 +162,9 @@ impl Default for RetrievalSettings {
             graph_fanout_cap: 15,
             span_window_lines: 0,
             selector_rank_weight: 0.0,
+            file_coherence_weight: 0.0,
+            stem_boost_weight: 0.0,
+            file_saturation_decay: 1.0,
         }
     }
 }

@@ -776,7 +776,12 @@ impl RetrievalPipeline {
         // 路径增强路保持文档中立（任何文件都可能是定位目标）。
         let meta_enabled = self.settings.meta_dir_penalty_enabled;
         let factor = |p: &str| source_priority_factor(p) * meta_dir_factor(meta_enabled, query, p);
-        let hits = apply_source_priority(hits, factor);
+        let mut hits = apply_source_priority(hits, factor);
+        // csp 借鉴的两路打分增强（默认权重 0=关）：文件一致性先把「多片段高分
+        // 文件」的最高分片段抬上来，路径关键词再让查询里的技术词命中目录名。
+        crate::boosting::boost_file_coherence(&mut hits, self.settings.file_coherence_weight);
+        crate::boosting::boost_path_keywords(&mut hits, query, self.settings.stem_boost_weight);
+        let hits = hits;
 
         let use_llm_rerank = strategy
             .as_ref()
@@ -831,6 +836,12 @@ impl RetrievalPipeline {
             let mut selected = {
                 let _g = audit.as_deref_mut().map(|a| a.stage("select"));
                 let hits = apply_confidence_floor(hits, self.settings.confidence_floor, factor);
+                // 文件饱和衰减（默认 1=关）：文件内第 n 个片段按 decay^n 降序，
+                // 高分文件的第二片段仍可保留，低分重复沉底。
+                let hits = crate::boosting::decay_file_saturation(
+                    hits,
+                    self.settings.file_saturation_decay,
+                );
                 let select_k = if broad {
                     crate::broad::BROAD_FINAL_SELECT_K
                 } else {

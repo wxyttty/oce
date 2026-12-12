@@ -340,6 +340,16 @@ impl RetrievalEnvSettings {
             "RETRIEVAL_SELECTOR_RANK_WEIGHT",
             inner.selector_rank_weight,
         );
+        inner.file_coherence_weight = var_parse(
+            "RETRIEVAL_FILE_COHERENCE_WEIGHT",
+            inner.file_coherence_weight,
+        );
+        inner.stem_boost_weight =
+            var_parse("RETRIEVAL_STEM_BOOST_WEIGHT", inner.stem_boost_weight);
+        inner.file_saturation_decay = var_parse(
+            "RETRIEVAL_FILE_SATURATION_DECAY",
+            inner.file_saturation_decay,
+        );
         Self {
             inner,
             // 回落链：显式 RETRIEVAL_QUERY_REWRITE_MODEL > LLM_MODEL > 内置默认。
