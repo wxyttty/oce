@@ -14,12 +14,25 @@
 
 `--config-label` 固定为 `baseline-pg19-pgvector1.0`；后续改动沿用同一 label 才能比较。
 
-## 执行
+## 执行位置
+
+评测脚本需要在**有基准仓库的机器**上跑：它读取本地仓库内容计算 blob，再上传到服务端。
+服务器上只有服务本体，没有 `oce-benchmark/repos/{flask,cc-switch}`。
+
+所以从你的开发机发起，指向服务器地址：
 
 ```bash
-cd /vol2/1000/oce
-./scripts/capture-baseline.sh http://127.0.0.1:8986 <API_KEY> <ADMIN_API_KEY>
+# 1. 冒烟：10 题（每类 1 题），只验证链路，不打分
+export API_KEY=<测试 key>
+./scripts/smoke-baseline.sh http://192.168.8.180:8986
+
+# 2. 确认无误后跑完整基线（各 100 题，首次全量上传）
+./scripts/capture-baseline.sh http://192.168.8.180:8986 <API_KEY> <ADMIN_API_KEY>
 ```
+
+基准仓库必须固定在 metadata.json 的 commit：
+flask `22d92470`、cc-switch `40cac1a6`。脚本会用 `--no-lock-check` 之外的方式校验，
+仓库漂移时会报错。
 
 首次运行**不加** `--reuse-index`，让脚本全量上传并等嵌入完成。产物落 `bench/runs/baseline-<时间戳>/`：
 
