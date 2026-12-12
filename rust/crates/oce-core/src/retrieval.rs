@@ -1000,7 +1000,7 @@ impl RetrievalPipeline {
                 return vec![]; // 嵌入失败不阻断其它子查询
             }
         };
-        let hits = self
+        match self
             .store
             .search(
                 query,
@@ -1010,8 +1010,18 @@ impl RetrievalPipeline {
                 self.settings.vector_threshold,
             )
             .await
-            .unwrap_or_default();
-        hits
+        {
+            Ok(hits) => hits,
+            Err(exc) => {
+                // 静默吞掉会让"整条查询零命中"看起来像检索质量差；
+                // 向量路失败必须留痕，否则无法区分故障和真的没有结果。
+                tracing::warn!(
+                    "vector search failed (scope={:?}, top_k={top_k}): {exc}",
+                    allowed_blob_names.map(|s| s.len())
+                );
+                vec![]
+            }
+        }
     }
 
     /// 精确标识符召回。scope 超限或提取不到标识符时返回空。
