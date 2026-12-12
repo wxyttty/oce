@@ -1,0 +1,101 @@
+# 服务器部署（Docker）
+
+全新部署：一台装好 Docker 的 Linux 服务器，从零跑起 OpenContextEngine 服务模式。
+管理面板已打进同一个镜像，不需要单独部署前端，也不需要服务器装 Node/npm。
+
+## 组成
+
+| 容器 | 镜像 | 作用 |
+|---|---|---|
+| `app` | 本地构建 `rust/Dockerfile` | Rust 服务 + 管理面板静态文件 |
+| `postgres` | `pgvector/pgvector:1.0.0-pg19` | PostgreSQL 19 + pgvector 1.0.0，元数据与向量 |
+| `redis` | `redis:7-alpine` | 嵌入任务队列 |
+
+数据卷：`<目录名>_postgres_data`、`<目录名>_redis_data`、`<目录名>_oce_data`。
+
+## 1. 安装 Docker
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker "$USER"   # 重新登录后生效
+docker version
+docker compose version            # 需要 Compose v2 插件
+```
+
+## 2. 拉代码
+
+```bash
+git clone https://github.com/wxyttty/oce.git /opt/oce
+cd /opt/oce
+```
+
+## 3. 写配置
+
+仓库根目录的 `.env` 由 compose 注入 app 容器。`POSTGRES_PASSWORD` 与 `REDIS_PASSWORD` 会拼进数据库连接 URL，
+请用随机十六进制，避免 `@ : / ? #` 等字符破坏 URL。
+
+```bash
+cd /opt/oce
+cp .env.example .env
+DB_PW=$(openssl rand -hex 24); RD_PW=$(openssl rand -hex 24)
+API_KEY=$(openssl rand -hex 24); ADMIN_KEY=$(openssl rand -hex 24)
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$DB_PW/" .env
+sed -i "s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=$RD_PW/" .env
+sed -i "s/^API_KEY=.*/API_KEY=$API_KEY/" .env
+sed -i "s/^ADMIN_API_KEY=.*/ADMIN_API_KEY=$ADMIN_KEY/" .env
+chmod 600 .env
+```
+
+再把 `EMBED_API_KEY` 填进 `.env`（必需，否则无法建立向量索引）：
+
+```bash
+vi .env   # 填 EMBED_API_KEY / EMBED_ENDPOINT / EMBED_MODEL，并确认 EMBED_DIMENSIONS == MILVUS_DENSE_DIM
+```
+
+## 4. 构建并启动
+
+```bash
+cd /opt/oce
+docker compose -f docker-compose.service.yml build --pull app
+docker compose -f docker-compose.service.yml pull postgres redis
+docker compose -f docker-compose.service.yml up -d
+```
+
+## 5. 验证
+
+```bash
+docker compose -f docker-compose.service.yml ps
+docker compose -f docker-compose.service.yml logs --tail=100 app
+
+# PostgreSQL 与扩展版本应为 19 / 1.0.0
+docker compose -f docker-compose.service.yml exec -T postgres \
+  psql -U oce -d oce -c "select version();" \
+  -c "select extname, extversion from pg_extension where extname = 'vector';"
+
+curl -fsS http://127.0.0.1:8986/health
+curl -fsS http://127.0.0.1:8986/version
+```
+
+端口由 `.env` 的 `OCE_PORT` 决定，默认 8986。远程访问还需在防火墙/安全组放行该端口；公网部署宜用 HTTPS 反向代理，避免明文传输管理密钥。
+
+`up -d` 返回不等于服务已就绪：先看 app 日志，再查 `vector` 扩展版本。
+
+## 6. 管理面板
+
+浏览器打开 `http://<服务器地址>:8986/admin`，用 `.env` 里的 `ADMIN_API_KEY` 连接。
+`/admin` 会重定向到 `/admin/ui/`；`/admin/*` 是接口，静态页面不需要鉴权头。
+
+## 7. 建立索引
+
+新库的凭据表与索引都是空的。顺序：
+
+1. 在管理面板的凭据页新增 `kind=embed` 的凭据，或在 `.env` 里配置 `EMBED_*` 后重启 app。
+2. 用兼容客户端向 `/batch-upload` 上传代码库完成首次建索引。基准评测另行安排，不是安装步骤。
+
+## 注意事项
+
+- `oce init` 只生成配置模板，不会创建索引；管理面板目前没有源码上传功能，上传走 HTTP 接口。
+- PostgreSQL 18+ 镜像的 `PGDATA` 是 `/var/lib/postgresql/19/docker`，卷必须挂在 `/var/lib/postgresql`；compose 已配好，不要改回 `/var/lib/postgresql/data`。
+- 备份只需备份 `postgres_data` 卷（元数据与向量）和 `oce_data` 卷（配置、Trivium 文件）。
+- 不要用 `docker compose down -v`，它会删掉三个数据卷。
+- `scripts/deploy-update.sh` 是删除 PostgreSQL 数据卷后重建的脚本，不是常规更新脚本；全新部署不得运行。

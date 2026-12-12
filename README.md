@@ -28,6 +28,10 @@ docker compose -f ../docker-compose.service.yml up -d postgres redis  # 镜像�
 
 依赖方向：`core <- infra <- app <- server`。
 
+## 部署
+
+服务器全新部署见 [`docs/deploy.md`](docs/deploy.md)。
+
 ## 管理面板
 
 管理面板源码在 `admin/`（Vue 3 + Element Plus + Vite），构建产物由 axum 同源托管：
