@@ -30,7 +30,7 @@ docker compose -f ../docker-compose.service.yml up -d postgres redis  # 镜像�
 
 ## 部署
 
-服务器全新部署见 [`docs/deploy.md`](docs/deploy.md)。
+服务器全新部署见 [`docs/deploy.md`](docs/deploy.md)；部署确认后的基线采集见 [`docs/baseline.md`](docs/baseline.md)。
 
 ## 管理面板
 
