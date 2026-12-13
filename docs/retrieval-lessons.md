@@ -75,3 +75,6 @@
 13. **不是所有低分都是检索缺陷**：semble 的注解目标是文件或行区间，可能是「该文件整体相关」而非「最佳语义答案」。zod 三题中两题的前排结果是更贴查询的实现（classic/schemas.ts:156 的 ZodType 定义、查询字面含 ZodError 时的 v3/ZodError.ts）。对这类题调排序等于拟合标注偏好。
 14. **增量索引的正确性靠位置而非内容级标记**：chunks.embedded 按 content_hash 共享，向量按 blob+行区间存。核对覆盖必须按位置身份（chunk_id）比较集合差，数量相等不能证明覆盖。
 15. **GC 必须排除仍被有效工作集引用的 blob**：chain_members.blob_name 没有外键，只按 last_seen 筛会误删仍被未过期链引用的数据。
+16. **HNSW 在带 scope 过滤的检索形态下从不会被选中**：OCE 的检索永远带 `blob_name = ANY(...)`（resolve_scope 拒绝无 scope 检索）。实测 19373 行规模，planner 对带 scope 的 KNN 一律选 Bitmap/Seq Scan + Sort（scope=30 时 0.73ms，全库 66ms），两个 HNSW 索引 `idx_scan` 为 0、占 164MB。只有强制 `enable_seqscan=off` 且无 scope 时才走 HNSW（16.8ms vs 顺序扫描 56ms）——这条路径生产不会出现。为此写的整套缓解（`tune_hnsw`、按 LIMIT 抬 `ef_search`、`iterative_scan`）是纯开销，已删除。
+17. **验证索引是否被用要看 `pg_stat_user_indexes.idx_scan` 加统计窗口**：先查 `pg_stat_database.stats_reset` 判断计数是否可信（为空表示建库以来未重置）。只看 EXPLAIN 不够——EXPLAIN 的查询形态必须与生产一致（带 scope、参数化 `$1::vector`），用子查询当查询向量时 planner 无法据此选索引，结论会完全相反。
+18. **EXPLAIN 探针的三种常见失效形态**：自检索（查询向量来自被检行自身，scope 只含该行，必然 100%）、子查询当参数（planner 视为 InitPlan，选不了索引）、`EXECUTE` 传子查询（PG 直接报错）。有效做法是 psql 变量注入常量 + PREPARE。
