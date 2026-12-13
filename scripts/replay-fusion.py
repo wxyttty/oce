@@ -130,7 +130,10 @@ def main() -> None:
                     if k not in seen:
                         bucket.append(c)
                         seen.add(k)
-        symbol_like = spec.get("category") == "symbol"
+        # 符号定位题（symbol_location / component_location）才允许 exact 分直接参与竞争；
+        # 其余类别走条件路径。
+        cat = (spec.get("category_name") or "").lower()
+        symbol_like = "symbol" in cat or "component_location" in cat
         a = merge_max(sources)
         b = merge_conditional_exact(sources, symbol_like)
         ta = [path_of.get(k, "?") for k, _ in a[:10]]
