@@ -295,8 +295,9 @@ fn merge_exact_hits(
                 .min(settings.reserved_candidate_slots)
                 .min(candidate_window);
             let semantic_slots = candidate_window.saturating_sub(reserved).max(1);
-            let anchor_index = semantic_hits.len().min(semantic_slots) - 1;
-            let anchor_score = semantic_hits[anchor_index].score;
+            // 上界取语义最高分：精确命中保留自身分数（定义 0.95 / 调用点 0.85），
+            // 既不被语义头压过，也不会因为被压到池尾而在截断时消失。
+            let anchor_score = semantic_hits.first().map(|hit| hit.score).unwrap_or(0.0);
             exact_only = exact_only
                 .into_iter()
                 .take(reserved)
@@ -332,8 +333,10 @@ fn merge_exact_hits(
             .min(settings.default_top_k);
         let reserved = exact_only.len().min((candidate_window / 3).max(1));
         let semantic_slots = (candidate_window - reserved).max(1);
-        let anchor_index = semantic_hits.len().min(semantic_slots) - 1;
-        let anchor_score = semantic_hits[anchor_index].score;
+        // 同上：锚点取语义最高分，不取池尾。此前取池尾会把精确命中的
+        // 0.95/0.85 压到「最弱语义分」，再被 truncate 挤掉——P1 的
+        // misc.rs / settings.ts 因此从未进入候选窗口。
+        let anchor_score = semantic_hits.first().map(|hit| hit.score).unwrap_or(0.0);
         exact_only = exact_only
             .into_iter()
             .take(reserved)
