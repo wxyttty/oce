@@ -225,6 +225,24 @@ fn fuse(
     rrf_k: usize,
     default_top_k: usize,
 ) -> Vec<SearchHit> {
+    fuse_with_quota(result_lists, weights, rrf_k, default_top_k, 0)
+}
+
+/// 带非测试名额的 RRF 融合。
+///
+/// `source_priority_factor` 的降权发生在 fuse **之后**（apply_source_priority），
+/// 而池在 fuse 这里就被截断到 `default_top_k`——gin 实测池内测试文件占 50–76%，
+/// 实现文件被截掉后再降权也救不回来。这里在截断前先收满 `source_quota` 条
+/// 低优先级来源（测试/文档）之外的候选，剩余名额按 RRF 分填充。
+///
+/// `source_quota` = 0 时行为与旧实现完全一致。
+pub(crate) fn fuse_with_quota(
+    result_lists: &[Vec<SearchHit>],
+    weights: &[f32],
+    rrf_k: usize,
+    default_top_k: usize,
+    source_quota: usize,
+) -> Vec<SearchHit> {
     if result_lists.len() == 1 {
         return result_lists[0].clone();
     }
@@ -254,8 +272,32 @@ fn fuse(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| first_seen[&a.0].cmp(&first_seen[&b.0]))
     });
-    keys.into_iter()
-        .take(default_top_k)
+
+    let selected: Vec<_> = if source_quota > 0 {
+        // 先按来源配额挑选，再按 RRF 分补满：低优先级来源（测试/文档）最多占
+        // default_top_k - source_quota 席，其余留给实现文件。
+        let cap = default_top_k.saturating_sub(source_quota).max(default_top_k / 4);
+        let (low, high): (Vec<_>, Vec<_>) = keys
+            .into_iter()
+            .partition(|(key, _)| {
+                hits_by_key
+                    .get(key)
+                    .is_some_and(|hit| is_low_priority_source(&hit.path))
+            });
+        let mut picked: Vec<_> = high.into_iter().take(default_top_k.saturating_sub(cap.min(low.len()))).collect();
+        picked.extend(low.into_iter().take(default_top_k - picked.len()));
+        picked.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| first_seen[&a.0].cmp(&first_seen[&b.0]))
+        });
+        picked
+    } else {
+        keys.into_iter().take(default_top_k).collect()
+    };
+
+    selected
+        .into_iter()
         .filter_map(|(key, score)| {
             hits_by_key.remove(&key).map(|mut hit| {
                 hit.score = score / max_score;
@@ -263,6 +305,28 @@ fn fuse(
             })
         })
         .collect()
+}
+
+/// 是否为低优先级来源（测试文件与文档）。与 `source_priority_factor` 的判据一致，
+/// 用于在 fuse 截断前做名额分配。
+pub(crate) fn is_low_priority_source(path: &str) -> bool {
+    let p = path.replace('\\', "/").to_lowercase();
+    let name = p.rsplit('/').next().unwrap_or(&p);
+    let stem = name.split('.').next().unwrap_or(name);
+    matches!(stem, "license" | "notice" | "copying")
+        || (stem.starts_with("readme") && stem != "readme")
+        || p.contains("/docs/")
+        || p.ends_with(".md")
+        || p.ends_with(".rst")
+        || p.ends_with(".txt")
+        || p.contains("/tests/")
+        || p.contains("/test/")
+        || name.starts_with("test_")
+        || name == "conftest.py"
+        || name.contains("_test.")
+        || name.contains(".test.")
+        || name.contains(".spec.")
+        || name.ends_with("_test.go")
 }
 
 /// 合并精确召回与语义召回（对应 Python `_merge_exact_hits`）。
@@ -813,11 +877,12 @@ impl RetrievalPipeline {
                     self.settings.query_facet_weight,
                     graph_weight,
                 );
-                fuse(
+                fuse_with_quota(
                     &all_result_lists,
                     &weights,
                     self.settings.rrf_k,
                     self.settings.default_top_k,
+                    self.settings.source_quota,
                 )
             };
             merge_exact_hits(
@@ -1550,11 +1615,12 @@ impl RetrievalPipeline {
                     self.settings.query_facet_weight,
                     graph_weight,
                 );
-                content_hits = fuse(
+                content_hits = fuse_with_quota(
                     &all_result_lists,
                     &weights,
                     self.settings.rrf_k,
                     self.settings.default_top_k,
+                    self.settings.source_quota,
                 );
             }
         }
@@ -2074,6 +2140,31 @@ mod tests {
         assert_eq!(audit.llm_rerank_returned, None);
     }
 
+    #[test]
+    fn source_quota_reserves_slots_for_implementation_files() {
+        // 三路召回里测试文件占绝大多数；quota>0 时必须给实现文件留席位
+        let mut list: Vec<SearchHit> = Vec::new();
+        for i in 0..30 {
+            let mut h = scored_hit(&format!("pkg/foo_test.go"), 0.9);
+            h.start_line = i + 1;
+            h.end_line = i + 1;
+            list.push(h);
+        }
+        for i in 0..10 {
+            let mut h = scored_hit("pkg/impl.go", 0.8);
+            h.start_line = 100 + i;
+            h.end_line = 100 + i;
+            list.push(h);
+        }
+        // 两路召回才会走融合（单路直接返回原列表）
+        let two = vec![list.clone(), list];
+        let plain = fuse_with_quota(&two, &[1.0, 0.5], 60, 20, 0);
+        let rescued = fuse_with_quota(&two, &[1.0, 0.5], 60, 20, 10);
+        let count_impl =
+            |hits: &[SearchHit]| hits.iter().filter(|h| !is_low_priority_source(&h.path)).count();
+        assert_eq!(count_impl(&plain), 0, "无 quota 时池被测试文件占满");
+        assert!(count_impl(&rescued) >= 10, "quota 应把实现文件拉进池");
+    }
     #[test]
     fn call_site_query_demotes_definition() {
         let mut definition = scored_hit("hooks/useSettings.ts", 0.95);

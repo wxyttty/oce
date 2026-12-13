@@ -130,6 +130,10 @@ pub struct RetrievalSettings {
     /// >0 时最终顺序 = RRF(重排名次) + w * RRF(融合名次)，让重排只能
     /// 增量修正、不能单独推翻融合头部（精确符号定义被降级的实测问题）。
     pub rerank_blend_weight: f32,
+    /// 融合池为低优先级来源（测试/文档）预留的席位数（`RETRIEVAL_SOURCE_QUOTA`，默认 0=关）。
+    /// 降权发生在 fuse 之后，而池在 fuse 就截断了：gin 实测池内测试文件占 50–76%，
+    /// 实现文件被截掉后再降权也救不回来。>0 时在截断前先保证非测试文件的席位。
+    pub source_quota: usize,
     /// 送入 rerank 的候选数上限（`RETRIEVAL_RERANK_INPUT_K`，默认 0=全部）。
     /// 召回池通常远大于 rerank 有效深度，只排头部既省请求也不丢前排。
     pub rerank_input_k: usize,
@@ -189,6 +193,7 @@ impl Default for RetrievalSettings {
             stem_boost_weight: 0.0,
             file_saturation_decay: 1.0,
             rerank_blend_weight: 0.0,
+            source_quota: 0,
             rerank_input_k: 0,
             intent_backend: IntentBackend::Heuristic,
             intent_timeout_seconds: 5.0,
