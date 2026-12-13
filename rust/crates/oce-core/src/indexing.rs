@@ -359,6 +359,17 @@ impl IndexingPipeline {
         }
         let names: Vec<String> = blobs.iter().map(|b| b.blob_name.clone()).collect();
         let pending = self.blob_repo.find_pending_chunks_for_blobs(&names).await?;
+        // pending blob 不一定有 pending chunk：chunks.embedded 是内容级标记，
+        // 一个 blob 被置回 pending（例如按 blob 状态重建）而它的 chunk 仍标记为
+        // embedded 时，下面按 blob 的写入循环不会执行，blob 就永远停在 pending。
+        // 这类 blob 视为「已有向量」直接收尾，由后续路径索引重建补位。
+        let blobs_with_pending_chunks: std::collections::HashSet<&str> =
+            pending.iter().map(|chunk| chunk.blob_name.as_str()).collect();
+        let already_embedded: Vec<Blob> = blobs
+            .iter()
+            .filter(|b| !blobs_with_pending_chunks.contains(b.blob_name.as_str()))
+            .cloned()
+            .collect();
         let mut embedded = 0usize;
 
         let result: OceResult<()> = async {
@@ -536,6 +547,14 @@ impl IndexingPipeline {
                 self.blob_repo.delete_staging(&blob.blob_name).await?;
                 ready_blobs.push(b);
             }
+        }
+        // 无 pending chunk 的 blob 单独计时，便于识别「状态被置回 pending
+        // 但内容已嵌入」这类不一致（本次出现的正是这种情况）。
+        if !already_embedded.is_empty() {
+            tracing::info!(
+                "embed_pending: {} blob(s) had no pending chunk, marked ready without re-embedding",
+                already_embedded.len()
+            );
         }
 
         // 路径索引写入失败不应影响主索引（chunk 已嵌入、blob 已 ready），仅记日志
