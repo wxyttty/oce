@@ -330,6 +330,15 @@ pub(crate) fn fuse_with_quota(
         .collect()
 }
 
+/// 来源配额是否开启（RETRIEVAL_SOURCE_QUOTA>0）。选择器据此决定覆盖 pass
+/// 是否优先实现文件。
+pub fn source_quota_active() -> bool {
+    crate::retrieval_settings::RetrievalSettings::default().source_quota > 0
+        || std::env::var("RETRIEVAL_SOURCE_QUOTA")
+            .ok()
+            .is_some_and(|v| v.trim().parse::<usize>().is_ok_and(|n| n > 0))
+}
+
 /// 是否为低优先级来源（测试文件与文档）。与 `source_priority_factor` 的判据一致，
 /// 用于在 fuse 截断前做名额分配。
 pub(crate) fn is_low_priority_source(path: &str) -> bool {

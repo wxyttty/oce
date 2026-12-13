@@ -102,7 +102,26 @@ impl CoverageSelector {
         if top_k == 0 || hits.is_empty() {
             return vec![];
         }
-        let bundle_of = bundle_index(hits, bundles);
+        // 来源配额开启时，覆盖 pass 先看实现文件：池内实现 chunk 排在 76–117 名，
+        // 按池序遍历会让前 10 个不同路径（tree.go / gin.go / binding/*）占满席位，
+        // utils.go:76 永远轮不到（gin 实测 quota 前后该题均 0 分）。
+        // 只重排不改过滤：预算、重叠、上限判断全部照旧。
+        let hits: Vec<SearchHit> = if crate::retrieval::source_quota_active() {
+            let mut ordered: Vec<SearchHit> = Vec::with_capacity(hits.len());
+            let mut low: Vec<SearchHit> = Vec::new();
+            for hit in hits {
+                if crate::retrieval::is_low_priority_source(&hit.path) {
+                    low.push(hit.clone());
+                } else {
+                    ordered.push(hit.clone());
+                }
+            }
+            ordered.extend(low);
+            ordered
+        } else {
+            hits.to_vec()
+        };
+        let bundle_of = bundle_index(&hits, bundles);
 
         let mut selected: Vec<SearchHit> = Vec::new();
         let mut path_counts: HashMap<String, usize> = HashMap::new();
@@ -123,7 +142,7 @@ impl CoverageSelector {
                 let allow_over_budget = selected.is_empty();
                 self.seat_with_bundle(
                     index,
-                    hits,
+                    &hits,
                     &bundle_of,
                     &mut selected,
                     &mut seen,
