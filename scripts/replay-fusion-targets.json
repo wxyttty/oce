@@ -1,0 +1,50 @@
+[
+  {
+    "repo": "gin",
+    "query": "utility helpers for path detection and content-type formatting",
+    "target": "utils.go",
+    "category": "weak"
+  },
+  {
+    "repo": "gin",
+    "query": "JSON request binding and validation",
+    "target": "binding/json.go",
+    "category": "weak"
+  },
+  {
+    "repo": "gin",
+    "query": "multipart form and file upload handling",
+    "target": "context.go",
+    "category": "weak"
+  },
+  {
+    "repo": "zod",
+    "query": "core public API functions for building schemas",
+    "target": "packages/zod/src/v4/core/api.ts",
+    "category": "weak"
+  },
+  {
+    "repo": "zod",
+    "query": "how ZodType base class parses and validates input values",
+    "target": "packages/zod/src/v4/core/schemas.ts",
+    "category": "weak"
+  },
+  {
+    "repo": "zod",
+    "query": "v3 compatibility error types and ZodError",
+    "target": "packages/zod/src/v3/errors.ts",
+    "category": "weak"
+  },
+  {
+    "repo": "gin",
+    "query": "how routes are grouped and registered",
+    "target": "routergroup.go",
+    "category": "normal"
+  },
+  {
+    "repo": "zod",
+    "query": "ZodError structure and issue formatting",
+    "target": "packages/zod/src/v4/core/errors.ts",
+    "category": "normal"
+  }
+]
