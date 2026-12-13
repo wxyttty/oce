@@ -147,6 +147,42 @@ pub(crate) fn line_jaccard_public(content: &str, seated: &HashSet<String>) -> f3
 
 /// 按分数 × 路径惩罚因子稳定重排（只重排，不改 rerank 决策）。
 /// 泛型闭包：调用侧把查询相关的因子（meta 降权）与纯路径因子组合传入。
+/// 重排结果与融合名次做加权 RRF；weight=0 时原样返回（纯重排）。
+///
+/// 只改顺序，不改写 hit 的 score：选择器按顺序取席，分数仍用于门槛过滤。
+fn blend_rerank_with_fused(
+    hits: Vec<SearchHit>,
+    fused_rank: &std::collections::HashMap<(String, String, u32, u32, String), usize>,
+    weight: f32,
+    rrf_k: usize,
+) -> Vec<SearchHit> {
+    if !(weight > 0.0) || hits.is_empty() || fused_rank.is_empty() {
+        return hits;
+    }
+    let k = rrf_k as f32 + 1.0;
+    let mut ranked: Vec<(usize, f32)> = hits
+        .iter()
+        .enumerate()
+        .map(|(rerank_index, hit)| {
+            let mut score = 1.0 / (k + rerank_index as f32);
+            if let Some(fused_index) = fused_rank.get(&search_hit_key(hit)) {
+                score += weight / (k + *fused_index as f32);
+            }
+            (rerank_index, score)
+        })
+        .collect();
+    ranked.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.0.cmp(&b.0))
+    });
+    let mut slots: Vec<Option<SearchHit>> = hits.into_iter().map(Some).collect();
+    ranked
+        .into_iter()
+        .filter_map(|(index, _)| slots.get_mut(index).and_then(Option::take))
+        .collect()
+}
+
 fn apply_source_priority<F: Fn(&str) -> f32>(hits: Vec<SearchHit>, factor: F) -> Vec<SearchHit> {
     let mut hits = hits;
     hits.sort_by(|a, b| {
@@ -728,6 +764,17 @@ impl RetrievalPipeline {
             hits
         };
 
+        // 重排混合需要融合名次作先验：重排只应增量修正，不能整体替换。
+        let fused_rank: std::collections::HashMap<(String, String, u32, u32, String), usize> =
+            if self.settings.rerank_blend_weight > 0.0 {
+                hits.iter()
+                    .enumerate()
+                    .map(|(index, hit)| (search_hit_key(hit), index))
+                    .collect()
+            } else {
+                Default::default()
+            };
+
         let mut rerank_degraded: Option<String> = None;
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("rerank"));
@@ -771,6 +818,15 @@ impl RetrievalPipeline {
         if let Some(a) = audit.as_deref_mut() {
             a.rerank_degraded = rerank_degraded;
         }
+        // 重排混合（RETRIEVAL_RERANK_BLEND_WEIGHT）：最终顺序 =
+        // RRF(重排名次) + w × RRF(融合名次)。纯重排会丢掉精确符号的先验，
+        // 实测把 add_provider / auth_start_login 的定义从第 1 降到第 2/3。
+        let hits = blend_rerank_with_fused(
+            hits,
+            &fused_rank,
+            self.settings.rerank_blend_weight,
+            self.settings.rrf_k,
+        );
         // 子窗口切分（RETRIEVAL_SPAN_WINDOW_LINES）：切分发生在 **rerank 之后**。
         // 融合/重排仍按 chunk 粒度（RRF 名次语义、reranker 看到的文档与关闭时
         // 一致——reranker 的词法偶好需要整段上下文携带，孤立窗口实测会掉分）；
@@ -1834,6 +1890,23 @@ mod tests {
         assert!(hits > 0, "调用失败必须保序回退、保留召回");
         assert_eq!(audit.llm_rerank_degraded.as_deref(), Some("LlmError"));
         assert_eq!(audit.llm_rerank_returned, None);
+    }
+
+    #[test]
+    fn rerank_blend_keeps_fused_head() {
+        let a = scored_hit("a.rs", 0.9);
+        let b = scored_hit("b.rs", 0.9);
+        let fused: std::collections::HashMap<_, _> = [(search_hit_key(&a), 0), (search_hit_key(&b), 1)]
+            .into_iter()
+            .collect();
+        // 纯重排把 b 放第一
+        let reranked = vec![b.clone(), a.clone()];
+        // weight 必须 >1：等于 1 时两侧恰对称，平局会按重排名次，仍会推翻融合头部
+        let blended = blend_rerank_with_fused(reranked, &fused, 1.5, 60);
+        assert_eq!(blended[0].path, "a.rs");
+        // weight=0 原样
+        let pure = blend_rerank_with_fused(vec![b.clone(), a.clone()], &fused, 0.0, 60);
+        assert_eq!(pure[0].path, "b.rs");
     }
 
     #[test]

@@ -126,6 +126,10 @@ pub struct RetrievalSettings {
     pub file_saturation_decay: f32,
     /// 意图分类后端（`RETRIEVAL_INTENT_BACKEND`：heuristic/llm/systemone）。
     pub intent_backend: IntentBackend,
+    /// 重排与融合的 RRF 混合权重（`RETRIEVAL_RERANK_BLEND_WEIGHT`，默认 0=纯重排）。
+    /// >0 时最终顺序 = RRF(重排名次) + w * RRF(融合名次)，让重排只能
+    /// 增量修正、不能单独推翻融合头部（精确符号定义被降级的实测问题）。
+    pub rerank_blend_weight: f32,
     /// 送入 rerank 的候选数上限（`RETRIEVAL_RERANK_INPUT_K`，默认 0=全部）。
     /// 召回池通常远大于 rerank 有效深度，只排头部既省请求也不丢前排。
     pub rerank_input_k: usize,
@@ -184,6 +188,7 @@ impl Default for RetrievalSettings {
             file_coherence_weight: 0.0,
             stem_boost_weight: 0.0,
             file_saturation_decay: 1.0,
+            rerank_blend_weight: 0.0,
             rerank_input_k: 0,
             intent_backend: IntentBackend::Heuristic,
             intent_timeout_seconds: 5.0,
