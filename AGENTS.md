@@ -55,6 +55,14 @@ uv run python scripts/run_retrieval_eval.py --repo-root <repo> --queries benchma
 
 评测脚本只调用 `/batch-upload`、`/find-missing`、`/agents/blob-status`、`/agents/codebase-retrieval` 等公开 HTTP 接口，不依赖本仓代码。
 
+## 嵌入批量铁律
+
+单次嵌入请求的文本数**必须 ≤ 24**。嵌入按请求量计费，批量越大账单越高，配置写错就是真实账单。
+
+- 默认值 `EMBED_MAX_BATCH_SIZE=24`，构造时超过 `EMBED_HARD_MAX_BATCH`（24）直接拒绝。
+- 任何索引、重建、评测流程都不得提高该上限来"加速"。
+- 需要更快就提高吞吐到并发（`EMBED_MAX_CONCURRENCY`），不要放宽批量。
+
 ## 代码约束
 
 - 依赖管理只用 Cargo；新增依赖先加到 `rust/Cargo.toml` 的 `[workspace.dependencies]`。

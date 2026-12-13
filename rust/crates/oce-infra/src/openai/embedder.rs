@@ -40,6 +40,9 @@ pub struct OpenAIEmbedder {
     on_usage: Option<UsageCallback>,
 }
 
+/// 单请求文本数硬上限。嵌入按请求量计费，批量越大账单越高；
+/// 24 是实测的安全值，任何配置都不得突破（见 AGENTS.md 铁律）。
+pub const EMBED_HARD_MAX_BATCH: usize = 24;
 impl OpenAIEmbedder {
     /// endpoint 语义与 Python 一致：/v1/embeddings 完整 URL 或 base_url 均可。
     #[allow(clippy::too_many_arguments)]
@@ -63,6 +66,13 @@ impl OpenAIEmbedder {
     ) -> Result<Self, String> {
         if max_batch_size < 1 || max_concurrency < 1 {
             return Err("Embedding batch size and concurrency must be positive".into());
+        }
+        // 硬上限：单请求文本数不得超过 EMBED_HARD_MAX_BATCH。嵌入按请求量计费，
+        // 配置一处写错就是真实账单；这里不信任上游传入，直接拒绝超限配置。
+        if max_batch_size > EMBED_HARD_MAX_BATCH {
+            return Err(format!(
+                "EMBED_MAX_BATCH_SIZE={max_batch_size} 超过硬上限 {EMBED_HARD_MAX_BATCH}（按请求计费）"
+            ));
         }
         if max_input_chars < 1 || max_batch_chars < max_input_chars {
             return Err("Embedding character budgets are invalid".into());
@@ -395,5 +405,33 @@ impl Embedder for OpenAIEmbedder {
         let mut out = self.embed_documents(vec![text]).await?;
         out.pop()
             .ok_or_else(|| OceError::new("empty embedding response", "EmbeddingError"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_batch_size_above_hard_limit() {
+        let built = OpenAIEmbedder::new(
+            "http://127.0.0.1:1/v1",
+            "k",
+            "qwen3-embedding-8b",
+            1024,
+            EMBED_HARD_MAX_BATCH + 1,
+            1,
+            false,
+            32_000,
+            8_000,
+            200,
+            5.0,
+            None,
+            "",
+            "none",
+            0,
+            None,
+        );
+        assert!(built.is_err(), "超过硬上限必须拒绝构造");
     }
 }

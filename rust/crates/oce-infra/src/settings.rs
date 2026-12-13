@@ -110,7 +110,8 @@ impl EmbeddingSettings {
             api_key: var("EMBED_API_KEY"),
             model: var("EMBED_MODEL").unwrap_or_else(|| "Qwen/Qwen3-Embedding-4B".into()),
             dimensions: var_parse("EMBED_DIMENSIONS", 1024usize),
-            max_batch_size: var_parse("EMBED_MAX_BATCH_SIZE", 32usize),
+            // 默认 24 与硬上限一致：嵌入按请求计费，批量越大账单越高。
+            max_batch_size: var_parse("EMBED_MAX_BATCH_SIZE", 24usize),
             max_batch_chars: var_parse("EMBED_MAX_BATCH_CHARS", 32_000usize),
             max_input_chars: var_parse("EMBED_MAX_INPUT_CHARS", 8_000usize),
             input_overlap_chars: var_parse("EMBED_INPUT_OVERLAP_CHARS", 400usize),
