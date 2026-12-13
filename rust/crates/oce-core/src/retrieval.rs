@@ -837,6 +837,33 @@ impl RetrievalPipeline {
                 .collect::<Vec<_>>(),
             hits.len()
         );
+        // 诊断用：融合池里被降权来源的占比。dense 相似度排名正确但绝对分偏低时，
+        // 测试与文档 chunk 会按数量优势挤掉实现 chunk——截断发生在 fuse，
+        // 而 source_priority_factor 的降权在其后，救不回被挤出池的文件。
+        {
+            let counts = |targets: &[&str]| -> usize {
+                hits.iter()
+                    .filter(|hit| {
+                        let p = format!("/{}", hit.path.to_lowercase());
+                        targets.iter().any(|t| p.contains(t))
+                    })
+                    .count()
+            };
+            let total = hits.len().max(1);
+            tracing::debug!(
+                "pipeline: fused pool composition total={} tests={} ({:.1}%) docs_md={} ({:.1}%)",
+                hits.len(),
+                counts(&["_test.", "/tests/", "/test/", "test_"]),
+                counts(&["_test.", "/tests/", "/test/", "test_"]) as f64 * 100.0 / total as f64,
+                hits.iter().filter(|h| h.path.ends_with(".md") || h.path.ends_with(".rst")).count(),
+                hits.iter()
+                    .filter(|h| h.path.ends_with(".md") || h.path.ends_with(".rst"))
+                    .count() as f64
+                    * 100.0
+                    / total as f64
+            );
+        }
+
         // 诊断用：融合池全量名次（1-based）。只看头部 10 条无法区分
         // 「目标未进池」与「进池但排位靠后」，这一行是唯一能给出答案的信号。
         tracing::debug!(
