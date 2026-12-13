@@ -1472,6 +1472,21 @@ impl RetrievalPipeline {
                     .await
             }
         };
+        // 3b. 精确符号召回：路径链路此前完全不查 exact，导致「含符号的路径类
+        // 查询」（P1 命中『从 UI』被路由到这里）连定义文件和调用点都进不了池，
+        // 而同一符号走主链路时二者分别排 0.95 / 0.85。两类查询共用一套合并规则。
+        let hits = {
+            let _g = audit.as_deref_mut().map(|a| a.stage("exact"));
+            let exact_hits = self.recall_exact(query, allowed_blob_names).await;
+            tracing::debug!("pipeline(path): exact hits={}", exact_hits.len());
+            merge_exact_hits(
+                query,
+                exact_hits,
+                hits,
+                &self.settings,
+                self.llm_reranker.as_ref().map(|r| r.max_candidates()),
+            )
+        };
 
         // 4. 常规后处理。路径类查询使用文档中立的优先级因子。
         let fused_rank: std::collections::HashMap<(String, String, u32, u32, String), usize> =
