@@ -53,3 +53,16 @@ gin 的提升来自三处修复的叠加：quota 分配（池内测试文件占 
 EMBED_QUERY_INSTRUCTION 为空，而服务端对 Qwen3 有非空默认指令，诊断与生产输入可能不同。
 trgm 的 <% 用的是 word_similarity_threshold（默认 0.6），只证明一个查询返回零条。
 这些都不足以宣称「剩余 0.089 全是 embedding 能力差距」。
+## 第五轮：starlette / zod / cobra（61 查询，OCE vs csp 同轮）
+
+| Repo | 语言 | OCE | csp | 差 |
+|---|---|---:|---:|---:|
+| starlette | python | 0.9257 | 0.9222 | +0.004 |
+| zod | typescript | 0.7589 | 0.7296 | +0.029 |
+| cobra | go | 0.9347 | 0.9406 | -0.006 |
+
+repo-mean：OCE 0.8731 vs csp 0.8641（+0.009）。
+
+观测（未归因）：OCE 的优势集中在 zod——最大仓库（277 blobs / 3576 chunks）
+且是 TypeScript；cobra（go）基本打平略低，与前几轮「csp 强在 Go」一致。
+zod 的 OCE 优势是否来自大仓库稀释了测试文件占比（quota 受益），未验证。

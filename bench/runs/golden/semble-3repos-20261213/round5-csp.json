@@ -1,0 +1,84 @@
+{
+  "tool": "csp",
+  "variant": "default",
+  "model": "minishlab/blink-code-16M-int8",
+  "model_revision": "fab6ed20c9564d7c2b285cabcb977b21544bcd2c",
+  "retriever": "minishlab/shimmer@5340bba846fb05cd1f1b8f027f2659f5fdbf2f06",
+  "annotations": "MinishLab/semble@22a6c4c6ec1a35ada3ac9dac7682df26f302576c",
+  "repo_count": 3,
+  "query_count": 61,
+  "summary": {
+    "ndcg10": 0.8641,
+    "ndcg5": 0.8432,
+    "tokens": 2431.0,
+    "by_category": {
+      "architecture": 0.8348,
+      "semantic": 0.8898,
+      "symbol": 0.9034
+    }
+  },
+  "by_language": {
+    "go": {
+      "repos": 1,
+      "ndcg10": 0.9406,
+      "ndcg5": 0.9406,
+      "tokens": 4303.0
+    },
+    "python": {
+      "repos": 1,
+      "ndcg10": 0.9222,
+      "ndcg5": 0.8971,
+      "tokens": 1493.0
+    },
+    "typescript": {
+      "repos": 1,
+      "ndcg10": 0.7296,
+      "ndcg5": 0.692,
+      "tokens": 1497.0
+    }
+  },
+  "repos": [
+    {
+      "repo": "cobra",
+      "language": "go",
+      "chunks": 780,
+      "queries": 20,
+      "tokens": 4303,
+      "ndcg5": 0.940625502493128,
+      "ndcg10": 0.940625502493128,
+      "by_category": {
+        "architecture": 0.9384882922619097,
+        "semantic": 0.9591500493381495,
+        "symbol": 0.8769765845238192
+      }
+    },
+    {
+      "repo": "starlette",
+      "language": "python",
+      "chunks": 419,
+      "queries": 21,
+      "tokens": 1493,
+      "ndcg5": 0.8971162656331606,
+      "ndcg10": 0.9222000626308086,
+      "by_category": {
+        "architecture": 0.8514728468406344,
+        "semantic": 1.0,
+        "symbol": 1.0
+      }
+    },
+    {
+      "repo": "zod",
+      "language": "typescript",
+      "chunks": 3576,
+      "queries": 20,
+      "tokens": 1497,
+      "ndcg5": 0.6919882316775238,
+      "ndcg10": 0.7296022191986264,
+      "by_category": {
+        "architecture": 0.7143060347755936,
+        "semantic": 0.7103707880669352,
+        "symbol": 0.8333333333333334
+      }
+    }
+  ]
+}

@@ -1,0 +1,1373 @@
+{
+  "engine": "oce",
+  "datasetId": "semble@22a6c4c",
+  "baseUrl": "http://192.168.8.180:8986",
+  "config": "semble-ndcg",
+  "elapsedSeconds": 250.8,
+  "overall": {
+    "queries": 61,
+    "ndcg10": 0.874,
+    "ndcg5": 0.8685,
+    "byCategory": {
+      "architecture": 0.8695,
+      "semantic": 0.8294,
+      "symbol": 1.0
+    }
+  },
+  "repos": {
+    "starlette": {
+      "queries": 21,
+      "ndcg10": 0.9257,
+      "ndcg5": 0.9257,
+      "byCategory": {
+        "architecture": 0.9399,
+        "semantic": 0.8203,
+        "symbol": 1.0
+      },
+      "blobs": 35,
+      "p50Ms": 691,
+      "skipped": []
+    },
+    "zod": {
+      "queries": 20,
+      "ndcg10": 0.7589,
+      "ndcg5": 0.7422,
+      "byCategory": {
+        "architecture": 0.4803,
+        "semantic": 0.789,
+        "symbol": 1.0
+      },
+      "blobs": 277,
+      "p50Ms": 1092,
+      "skipped": []
+    },
+    "cobra": {
+      "queries": 20,
+      "ndcg10": 0.9347,
+      "ndcg5": 0.9347,
+      "byCategory": {
+        "architecture": 1.0,
+        "semantic": 0.8812,
+        "symbol": 1.0
+      },
+      "blobs": 65,
+      "p50Ms": 802,
+      "skipped": []
+    }
+  },
+  "detail": {
+    "starlette": {
+      "summary": {
+        "queries": 21,
+        "ndcg10": 0.9257,
+        "ndcg5": 0.9257,
+        "byCategory": {
+          "architecture": 0.9399,
+          "semantic": 0.8203,
+          "symbol": 1.0
+        },
+        "blobs": 35,
+        "p50Ms": 691,
+        "skipped": []
+      },
+      "rows": [
+        {
+          "query": "how are URL routes registered and matched",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "how does authentication middleware work",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "websocket connection and message handling",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "how are static files served",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "parsing form data and file uploads",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "how does the test client simulate requests",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "background task scheduling and execution",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "application lifespan startup and shutdown events",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "streaming response implementation",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "how base middleware wraps request handling",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how request state persists arbitrary data across middleware",
+          "category": "architecture",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "how path convertor types work for route parameters",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how session data is signed and stored in cookies",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how CORS preflight requests are handled",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how errors in ASGI apps are caught and turned into responses",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "BaseHTTPMiddleware",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Request",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "WebSocket",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "BackgroundTask",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Router",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how the Starlette application delegates routing and lifespan to Router",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ],
+      "queries": [
+        {
+          "query": "how are URL routes registered and matched",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "how does authentication middleware work",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "websocket connection and message handling",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "how are static files served",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "parsing form data and file uploads",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "how does the test client simulate requests",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "background task scheduling and execution",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "application lifespan startup and shutdown events",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "streaming response implementation",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "how base middleware wraps request handling",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how request state persists arbitrary data across middleware",
+          "category": "architecture",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "how path convertor types work for route parameters",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how session data is signed and stored in cookies",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how CORS preflight requests are handled",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how errors in ASGI apps are caught and turned into responses",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "BaseHTTPMiddleware",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Request",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "WebSocket",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "BackgroundTask",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Router",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how the Starlette application delegates routing and lifespan to Router",
+          "category": "architecture",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    },
+    "zod": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.7589,
+        "ndcg5": 0.7422,
+        "byCategory": {
+          "architecture": 0.4803,
+          "semantic": 0.789,
+          "symbol": 1.0
+        },
+        "blobs": 277,
+        "p50Ms": 1092,
+        "skipped": []
+      },
+      "rows": [
+        {
+          "query": "how ZodType base class parses and validates input values",
+          "category": "architecture",
+          "ranks": [
+            4
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.43067655807339306,
+          "ndcg5": 0.43067655807339306
+        },
+        {
+          "query": "core public API functions for building schemas",
+          "category": "architecture",
+          "ranks": [],
+          "n_relevant": 1,
+          "ndcg10": 0.0,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "ZodError structure and issue formatting",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "ZodCheck and check execution pipeline for string min max and number range validations",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "JSON Schema to Zod schema conversion",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodObject shape definition and object schema",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "union and discriminated union schema types",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "optional and nullable type wrappers",
+          "category": "semantic",
+          "ranks": [
+            3,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "z.transform and z.pipe for chaining Zod output transformations",
+          "category": "semantic",
+          "ranks": [
+            4,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.5012658353418871,
+          "ndcg5": 0.5012658353418871
+        },
+        {
+          "query": "how safeParse returns a success/error result without throwing",
+          "category": "architecture",
+          "ranks": [
+            1,
+            4
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8772153153380493,
+          "ndcg5": 0.8772153153380493
+        },
+        {
+          "query": "how .refine and .superRefine add custom validation to a schema via the public API",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "classic Zod v4 array and tuple schema types",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "classic Zod v4 string schema with built-in validations",
+          "category": "semantic",
+          "ranks": [
+            1,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8503449055347546,
+          "ndcg5": 0.8503449055347546
+        },
+        {
+          "query": "v3 compatibility error types and ZodError",
+          "category": "semantic",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "z.record and z.map schema builders for key-value types",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodDefault and ZodCatch schema wrappers that supply fallback values on parse failure",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "enum schema types for literal value sets",
+          "category": "semantic",
+          "ranks": [
+            3,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "ZodType",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodError",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodObject",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ],
+      "queries": [
+        {
+          "query": "how ZodType base class parses and validates input values",
+          "category": "architecture",
+          "ranks": [
+            4
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.43067655807339306,
+          "ndcg5": 0.43067655807339306
+        },
+        {
+          "query": "core public API functions for building schemas",
+          "category": "architecture",
+          "ranks": [],
+          "n_relevant": 1,
+          "ndcg10": 0.0,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "ZodError structure and issue formatting",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "ZodCheck and check execution pipeline for string min max and number range validations",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "JSON Schema to Zod schema conversion",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodObject shape definition and object schema",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "union and discriminated union schema types",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "optional and nullable type wrappers",
+          "category": "semantic",
+          "ranks": [
+            3,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "z.transform and z.pipe for chaining Zod output transformations",
+          "category": "semantic",
+          "ranks": [
+            4,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.5012658353418871,
+          "ndcg5": 0.5012658353418871
+        },
+        {
+          "query": "how safeParse returns a success/error result without throwing",
+          "category": "architecture",
+          "ranks": [
+            1,
+            4
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8772153153380493,
+          "ndcg5": 0.8772153153380493
+        },
+        {
+          "query": "how .refine and .superRefine add custom validation to a schema via the public API",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "classic Zod v4 array and tuple schema types",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "classic Zod v4 string schema with built-in validations",
+          "category": "semantic",
+          "ranks": [
+            1,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8503449055347546,
+          "ndcg5": 0.8503449055347546
+        },
+        {
+          "query": "v3 compatibility error types and ZodError",
+          "category": "semantic",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "z.record and z.map schema builders for key-value types",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodDefault and ZodCatch schema wrappers that supply fallback values on parse failure",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "enum schema types for literal value sets",
+          "category": "semantic",
+          "ranks": [
+            3,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "ZodType",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodError",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "ZodObject",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    },
+    "cobra": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.9347,
+        "ndcg5": 0.9347,
+        "byCategory": {
+          "architecture": 1.0,
+          "semantic": 0.8812,
+          "symbol": 1.0
+        },
+        "blobs": 65,
+        "p50Ms": 802,
+        "skipped": []
+      },
+      "rows": [
+        {
+          "query": "core command execution and command tree",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "shell completion request handling",
+          "category": "semantic",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "bash completion generation",
+          "category": "semantic",
+          "ranks": [
+            3,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6934264036172708,
+          "ndcg5": 0.6934264036172708
+        },
+        {
+          "query": "positional argument validators",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Command",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "help text generation and usage template formatting",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "zsh shell completion generation",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "fish shell completion generation",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "PowerShell completion generation",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how persistent flags are inherited by child commands",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how command suggestions work for mistyped input",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how the root command traverses the tree to find the active subcommand",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how command aliases are resolved during lookup",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "command hooks: PersistentPreRun, PreRun, PostRun lifecycle",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "error printing and exit code management",
+          "category": "semantic",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "Args",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "CompletionOptions",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how cobra integrates pflags for typed flag values",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "required flags validation before command execution",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "documentation generation for man pages and markdown",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ],
+      "queries": [
+        {
+          "query": "core command execution and command tree",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "shell completion request handling",
+          "category": "semantic",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "bash completion generation",
+          "category": "semantic",
+          "ranks": [
+            3,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6934264036172708,
+          "ndcg5": 0.6934264036172708
+        },
+        {
+          "query": "positional argument validators",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Command",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "help text generation and usage template formatting",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "zsh shell completion generation",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "fish shell completion generation",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "PowerShell completion generation",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how persistent flags are inherited by child commands",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how command suggestions work for mistyped input",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how the root command traverses the tree to find the active subcommand",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how command aliases are resolved during lookup",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "command hooks: PersistentPreRun, PreRun, PostRun lifecycle",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "error printing and exit code management",
+          "category": "semantic",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "Args",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "CompletionOptions",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how cobra integrates pflags for typed flag values",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "required flags validation before command execution",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "documentation generation for man pages and markdown",
+          "category": "semantic",
+          "ranks": [
+            2,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    }
+  }
+}
