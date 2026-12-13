@@ -1425,6 +1425,15 @@ impl RetrievalPipeline {
         };
 
         // 4. 常规后处理。路径类查询使用文档中立的优先级因子。
+        let fused_rank: std::collections::HashMap<(String, String, u32, u32, String), usize> =
+            if self.settings.rerank_blend_weight > 0.0 {
+                hits.iter()
+                    .enumerate()
+                    .map(|(index, hit)| (search_hit_key(hit), index))
+                    .collect()
+            } else {
+                Default::default()
+            };
         let mut rerank_degraded: Option<String> = None;
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("rerank"));
@@ -1465,6 +1474,16 @@ impl RetrievalPipeline {
         if let Some(a) = audit.as_deref_mut() {
             a.rerank_degraded = rerank_degraded;
         }
+        let hits = blend_rerank_with_fused(
+            hits,
+            &fused_rank,
+            self.settings.rerank_blend_weight,
+            self.settings.rrf_k,
+        );
+        // 与主链路同一套打分增强：boost 必须在排序之前，否则只改分数不改顺序。
+        let mut hits = hits;
+        crate::boosting::boost_file_coherence(&mut hits, self.settings.file_coherence_weight);
+        crate::boosting::boost_path_keywords(&mut hits, query, self.settings.stem_boost_weight);
         let hits = apply_source_priority(hits, path_query_priority_factor);
 
         let hits = if enable_llm_rerank {
