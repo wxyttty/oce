@@ -66,3 +66,23 @@ repo-mean：OCE 0.8731 vs csp 0.8641（+0.009）。
 观测（未归因）：OCE 的优势集中在 zod——最大仓库（277 blobs / 3576 chunks）
 且是 TypeScript；cobra（go）基本打平略低，与前几轮「csp 强在 Go」一致。
 zod 的 OCE 优势是否来自大仓库稀释了测试文件占比（quota 受益），未验证。
+### zod 弱题性质（探针原文核对）
+
+3 道失败门的实际返回（scripts/probe-zod.py）：
+
+| 查询 | 注解目标 | 实际名次 | nDCG |
+|---|---|---:|---:|
+| how ZodType base class parses and validates input values | v4/core/schemas.ts（bare path） | 4 | 0.43 |
+| core public API functions for building schemas | v4/core/api.ts | 未进前 10 | 0.00 |
+| v3 compatibility error types and ZodError | v3/errors.ts（13 行） | 7 | 0.33 |
+
+观测：
+
+- 第 1 题前三位含 v4/classic/schemas.ts:156，内容正是 `export const ZodType = core.$constructor(...)`
+  及其 parse/safeParse 实现——比注解的整文件更直接回答「ZodType 如何解析校验」。
+- 第 2 题返回全是 JSON Schema 相关文件（json-schema-processors / to-json-schema / json-schema-generator），
+  「building schemas」被语义匹配为 JSON Schema 生成。
+- 第 3 题前几位是 v3/ZodError.ts，而查询字面就含 ZodError；注解目标 v3/errors.ts 只有 13 行。
+
+未做归因：这与 gin 的 file 级注解 vs chunk 级检索粒度差同源，但只有 3 题，且注解目标本身是否
+「最佳语义答案」属于标注判断而非检索缺陷。三题全对的上限约 +0.062。
