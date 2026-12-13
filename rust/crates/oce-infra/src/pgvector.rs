@@ -13,12 +13,14 @@
 //!   标识符门控 BM25 的增益另由 A/B 实验评估）
 //! - 无 SA-PPR 图扩散（expand_depth 语义不适用）
 //!
-//! 刻意不建 HNSW 索引：OCE 的检索永远带 scope 过滤（blob_name = ANY(...)，
-//! resolve_scope 拒绝无 scope 检索），HNSW 无法与过滤下推配合；实测 1.9 万行
-//! 规模下 planner 对带 scope 的 KNN 一律选 Bitmap/Seq Scan + Sort（scope=30
-//! 时 0.7ms），HNSW 索引 `idx_scan` 为 0 却占 164MB 并增加每次 upsert 的开销。
-//! 若将来向量规模增长到带 scope 的精确排序成为瓶颈，应换分区或 halfvec 方案，
-//! 而不是恢复全局 HNSW。
+//! 当前不建 HNSW 索引：OCE 的检索都带 scope 过滤（blob_name = ANY(...)，
+//! resolve_scope 拒绝无 scope 检索）。在实测样本（1/30/全部 blob，19373 行）上
+//! planner 均选 Bitmap/Seq Scan + Sort（scope=30 时 0.7ms）；HNSW 索引占 164MB
+//! 且统计显示 `idx_scan`=0。据此删除索引与 ef_search/iterative_scan 调参。
+//!
+//! 注意这不是「HNSW 永远不可用」的证明：pgvector 支持 ANN 后过滤，路径选择
+//! 取决于 planner 成本估算。若将来出现可复现的范围检索数据库瓶颈，应重新评估
+//! 分区、partial index 或 halfvec，而不是直接恢复全局 HNSW。
 
 use async_trait::async_trait;
 use oce_core::error::{OceError, OceResult};
