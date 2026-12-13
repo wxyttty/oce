@@ -128,6 +128,21 @@ docker compose -f docker-compose.service.yml up -d
 
 如果 `PG_VERSION` 已经是 19 且仍然报错，检查是否有 bind mount 或宿主目录直接挂到了 `/var/lib/postgresql`。
 ## 
+### 移除 HNSW 索引（已有部署需手动执行）
+
+当前代码不再创建 HNSW 索引：OCE 的检索永远带 scope 过滤，planner 对带 scope 的 KNN
+一律选 Bitmap/Seq Scan + Sort，HNSW 索引从未被使用却占 164MB 并增加每次 upsert 开销。
+
+新部署无需操作。已有部署执行一次：
+
+```sql
+DROP INDEX IF EXISTS idx_chunk_vectors_embedding;
+DROP INDEX IF EXISTS idx_path_vectors_embedding;
+```
+
+删除后 VACUUM 可回收空间。若将来向量规模增长到带 scope 的精确排序成为瓶颈，
+应评估表分区或 halfvec 表达式索引，而不是恢复全局 HNSW（同样不会被 planner 选中）。
+
 ### 内容级 embedded 标记与向量不一致（一次性修复）
 
 `chunks.embedded` 是内容级标记（chunks 按 content_hash 唯一），`chunk_vectors` 按出现位置（blob+行区间）存储。
