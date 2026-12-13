@@ -682,7 +682,7 @@ impl PgReportsReader {
                 // 向量健康度按**位置身份**核对，不是数量巧合：
                 // 缺失向量与多余向量可以相互抵消，使两个 COUNT 相等但
                 // 实际位置并未覆盖。chunk_id = sha256(blob_name\ncontent_hash\n
-                // start_line\nend_line)（LocatedChunk::chunk_id），用 Rust 侧
+                // start_line:end_line)（LocatedChunk::chunk_id），用 Rust 侧
                 // 重算而不是 SQL 的 sha256()（pgcrypto 不保证存在）。
                 // 这三个查询失败必须显式报错，不得用 unwrap_or(0) 伪装成 0。
                 let blob_chunks_rows: Vec<(String, String, i32, i32)> = rt
@@ -698,7 +698,7 @@ impl PgReportsReader {
                     .iter()
                     .map(|(blob_name, content_hash, start_line, end_line)| {
                         let raw = format!(
-                            "{}\n{}\n{}\n{}",
+                            "{}\n{}\n{}:{}",
                             blob_name, content_hash, start_line, end_line
                         );
                         let digest = sha2::Sha256::digest(raw.as_bytes());
