@@ -1,5 +1,11 @@
--- HNSW 范围过滤自检索探针：拿已存 chunk 的向量当查询，看能否召回自身。
--- 零嵌入成本。对比三种执行方式在相同 scope 下的 self-recall@120 与耗时。
+-- 【无效，保留仅作记录】HNSW 范围过滤自检索探针。
+--
+-- 教训：这个探针不能支撑「HNSW 没有召回损失」的结论——
+--   1. 查询向量本身就是该 blob 内的一个 chunk，scope 只含那一个 blob，必然通过；
+--   2. A 段没有证据表明使用了 HNSW 索引；
+--   3. SET LOCAL 在显式事务外不生效（psql 会警告），C 段范围与 A/B 不同；
+--   4. DROP TABLE IF EXISTS 未限定 schema。
+-- 有效做法见 scripts/probe-hnsw-plan.sql（只核对执行计划与规模）。
 --
 -- 用法（服务器）：
 --   sudo docker compose -f docker-compose.service.yml exec -T postgres \
