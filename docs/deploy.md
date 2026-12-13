@@ -127,7 +127,32 @@ docker compose -f docker-compose.service.yml up -d
 删除前确认 `oce_data` 与 `redis_data` 不要动。
 
 如果 `PG_VERSION` 已经是 19 且仍然报错，检查是否有 bind mount 或宿主目录直接挂到了 `/var/lib/postgresql`。
-## 重建向量索引
+## 
+### 内容级 embedded 标记与向量不一致（一次性修复）
+
+`chunks.embedded` 是内容级标记（chunks 按 content_hash 唯一），`chunk_vectors` 按出现位置（blob+行区间）存储。
+重建索引执行过 `UPDATE chunks SET embedded = false` 后，若某些 blob 已 ready、向量已写回，其 chunks 标记可能仍为 false，
+表现为 `/admin/reports/index-inventory` 的 `chunk_pending_embed` 大于 0，但位置级 `missing=0`。
+
+产生原因未确认。一次性修复（只改标记、不动数据、不调 embedding），条件要求「该 content_hash 的所有关联位置都 ready 且都有向量」：
+
+```sql
+UPDATE chunks c SET embedded = true
+WHERE c.embedded = false
+  AND EXISTS (SELECT 1 FROM blob_chunks bc WHERE bc.content_hash = c.content_hash)
+  AND NOT EXISTS (
+    SELECT 1 FROM blob_chunks bc
+    JOIN blobs b ON b.blob_name = bc.blob_name
+    WHERE bc.content_hash = c.content_hash
+      AND (b.status <> 'ready'
+        OR NOT EXISTS (SELECT 1 FROM chunk_vectors cv
+          WHERE cv.blob_name = bc.blob_name AND cv.content_hash = bc.content_hash
+            AND cv.start_line = bc.start_line AND cv.end_line = bc.end_line)));
+```
+
+刻意不采用「该哈希存在任意一条向量就置 true」：一条位置有向量不代表该内容的所有位置都有向量，会掩盖真实缺口。
+
+重建向量索引
 
 改了嵌入模型、维度、`RETRIEVAL_FILE_DESC_ENABLED` 或切块器版本后，模型指纹变化，
 app 会以「向量索引模型指纹不匹配」拒绝启动。此时必须让旧向量失效：
