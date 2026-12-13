@@ -296,9 +296,12 @@ fn adjust_by_kind(mut hits: Vec<SearchHit>, query: &str) -> Vec<SearchHit> {
     if hits.is_empty() {
         return hits;
     }
+    // 只对「明确在找调用方」的查询压定义；CallChain 题（完整调用链/清理流程）
+    // 需要调用点参与，不能压。压 call 也只限符号定位题（含位置词），
+    // 否则「某符号的调用链」会被误伤（flask Q33/Q35 实测）。
     let want_calls = wants_call_sites(query);
-    let wants_definition =
-        !want_calls && classify_query_intent(query) == Intent::Symbol;
+    let wants_definition = classify_query_intent(query) == Intent::Symbol
+        && is_symbol_location_query(query);
     for hit in hits.iter_mut() {
         match hit.symbol_kind.as_str() {
             // 引用类查询：定义文件不是答案，压到调用点之下
