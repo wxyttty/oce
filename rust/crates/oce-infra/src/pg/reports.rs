@@ -13,6 +13,7 @@ use oce_core::reports::{
     ScopeBucketStat, StageStat, StorageReport, TableSpaceStat, TokenBucket, TokensReport,
     VectorStoreStat,
 };
+use sha2::Digest;
 use sqlx::PgPool;
 use std::collections::HashMap;
 
@@ -678,32 +679,45 @@ impl PgReportsReader {
                 // 向量覆盖率：chunks.embedded 是内容级标记，向量表被清空后它仍是 true，
                 // 只查 embedded 会把「元数据说已嵌入、chunk_vectors 为空」漏掉。
                 // 这里直接比真实向量条数与 chunk 总数。
-                let vector_total: i64 = rt
+                // 向量健康度按**位置身份**核对，不是数量巧合：
+                // 缺失向量与多余向量可以相互抵消，使两个 COUNT 相等但
+                // 实际位置并未覆盖。chunk_id = sha256(blob_name\ncontent_hash\n
+                // start_line\nend_line)（LocatedChunk::chunk_id），用 Rust 侧
+                // 重算而不是 SQL 的 sha256()（pgcrypto 不保证存在）。
+                // 这三个查询失败必须显式报错，不得用 unwrap_or(0) 伪装成 0。
+                let blob_chunks_rows: Vec<(String, String, i32, i32)> = rt
                     .block_on(async {
-                        sqlx::query_scalar("SELECT COUNT(*) FROM chunk_vectors")
-                            .fetch_one(pool)
-                            .await
-                    })
-                    .unwrap_or(0);
-                // 应被向量化的条数：blob_chunks 的行数（每个 blob 的每个 chunk 一份）
-                let expected: i64 = rt
-                    .block_on(async {
-                        sqlx::query_scalar("SELECT COUNT(*) FROM blob_chunks")
-                            .fetch_one(pool)
-                            .await
-                    })
-                    .unwrap_or(0);
-                let vector_orphans: i64 = rt
-                    .block_on(async {
-                        sqlx::query_scalar(
-                            "SELECT COUNT(*) FROM chunk_vectors cv
-                             LEFT JOIN chunks c ON c.content_hash = cv.content_hash
-                             WHERE c.content_hash IS NULL",
+                        sqlx::query_as(
+                            "SELECT blob_name, content_hash, start_line, end_line FROM blob_chunks",
                         )
-                        .fetch_one(pool)
+                        .fetch_all(pool)
                         .await
                     })
-                    .unwrap_or(0);
+                    .map_err(|e| format!("blob_chunks 读取失败: {e}"))?;
+                let expected_ids: std::collections::HashSet<String> = blob_chunks_rows
+                    .iter()
+                    .map(|(blob_name, content_hash, start_line, end_line)| {
+                        let raw = format!(
+                            "{}\n{}\n{}\n{}",
+                            blob_name, content_hash, start_line, end_line
+                        );
+                        let digest = sha2::Sha256::digest(raw.as_bytes());
+                        hex::encode(digest)
+                    })
+                    .collect();
+                let vector_ids: std::collections::HashSet<String> = rt
+                    .block_on(async {
+                        sqlx::query_scalar::<_, String>("SELECT chunk_id FROM chunk_vectors")
+                            .fetch_all(pool)
+                            .await
+                    })
+                    .map_err(|e| format!("chunk_vectors 读取失败: {e}"))?
+                    .into_iter()
+                    .collect();
+                let covered = expected_ids.intersection(&vector_ids).count() as u64;
+                let missing = expected_ids.difference(&vector_ids).count() as u64;
+                let orphans = vector_ids.difference(&expected_ids).count() as u64;
+                let vector_total = vector_ids.len() as u64;
                 let now = Utc::now();
                 let stale = |days: i64| -> u64 {
                     let threshold = now - Duration::days(days);
@@ -735,16 +749,16 @@ impl PgReportsReader {
                     chunk_by_type: group("SELECT chunk_type, COUNT(*) FROM chunks GROUP BY chunk_type"),
                     chunk_content_bytes: chunk_row.1,
                     blob_chunk_links: count("SELECT COUNT(*) FROM blob_chunks").max(0) as u64,
-                    chunk_vector_total: vector_total.max(0) as u64,
-                    // 分母必须是「应被向量化的 chunk-blob 对」= blob_chunks 行数，
-                    // 不是 chunks 行数：chunks 按 content_hash 唯一，chunk_vectors
-                    // 按 blob 存同一内容的多行，用 chunks 当分母会得到 >100%。
-                    chunk_vector_coverage: if expected > 0 {
-                        (vector_total.max(0) as f64 / expected as f64).min(1.0)
+                    chunk_vector_total: vector_total,
+                    chunk_vector_expected_total: expected_ids.len() as u64,
+                    chunk_vector_covered_total: covered,
+                    chunk_vector_coverage: if !expected_ids.is_empty() {
+                        covered as f64 / expected_ids.len() as f64
                     } else {
                         1.0
                     },
-                    vector_orphan_total: vector_orphans.max(0) as u64,
+                    chunk_vector_missing_total: missing,
+                    vector_orphan_total: orphans,
                     symbol_total: count("SELECT COUNT(*) FROM symbol_occurrences").max(0) as u64,
                     symbol_by_kind: group(
                         "SELECT kind, COUNT(*) FROM symbol_occurrences GROUP BY kind",

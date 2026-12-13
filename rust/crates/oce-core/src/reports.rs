@@ -191,11 +191,17 @@ pub struct IndexInventoryReport {
     /// 「元数据说已嵌入、向量表为空」的指标**：chunks.embedded 是内容级标记，
     /// 不会随向量表被清空而重置。
     pub chunk_vector_total: u64,
-    /// 向量覆盖率 = chunk_vector_total / blob_chunks 行数。
-    /// 分母不能用 chunk_total：chunks 按 content_hash 唯一，chunk_vectors 按 blob
-    /// 存同一内容的多行，用 chunk_total 会算出 >100%（实测 16034 / 15722）。
+    /// 应被向量化的位置数（blob_chunks 行数，每 blob 每 chunk 一行）。
+    pub chunk_vector_expected_total: u64,
+    /// 已覆盖位置数：blob_chunks 的位置（blob+content_hash+行区间）的
+    /// chunk_id 在 chunk_vectors 中存在。与 expected 的差是缺失向量。
+    pub chunk_vector_covered_total: u64,
+    /// 向量覆盖率 = covered / expected。两个数量相等但身份不同（例如
+    /// 向量条的 chunk_id 对不上任何位置）时 covered 仍会小于 expected。
     pub chunk_vector_coverage: f64,
-    /// 向量表里没有对应 chunk 的向量条数（向量表与元数据不一致的信号）。
+    /// 应存在但缺失向量的位置数。
+    pub chunk_vector_missing_total: u64,
+    /// 向量表里没有对应 blob_chunks 位置的向量条数。
     pub vector_orphan_total: u64,
     pub symbol_total: u64,
     #[serde(default)]
