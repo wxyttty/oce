@@ -685,6 +685,14 @@ impl PgReportsReader {
                             .await
                     })
                     .unwrap_or(0);
+                // 应被向量化的条数：blob_chunks 的行数（每个 blob 的每个 chunk 一份）
+                let expected: i64 = rt
+                    .block_on(async {
+                        sqlx::query_scalar("SELECT COUNT(*) FROM blob_chunks")
+                            .fetch_one(pool)
+                            .await
+                    })
+                    .unwrap_or(0);
                 let vector_orphans: i64 = rt
                     .block_on(async {
                         sqlx::query_scalar(
@@ -728,8 +736,11 @@ impl PgReportsReader {
                     chunk_content_bytes: chunk_row.1,
                     blob_chunk_links: count("SELECT COUNT(*) FROM blob_chunks").max(0) as u64,
                     chunk_vector_total: vector_total.max(0) as u64,
-                    chunk_vector_coverage: if chunk_row.0 > 0 {
-                        (vector_total.max(0) as f64 / chunk_row.0 as f64).min(1.0)
+                    // 分母必须是「应被向量化的 chunk-blob 对」= blob_chunks 行数，
+                    // 不是 chunks 行数：chunks 按 content_hash 唯一，chunk_vectors
+                    // 按 blob 存同一内容的多行，用 chunks 当分母会得到 >100%。
+                    chunk_vector_coverage: if expected > 0 {
+                        (vector_total.max(0) as f64 / expected as f64).min(1.0)
                     } else {
                         1.0
                     },
