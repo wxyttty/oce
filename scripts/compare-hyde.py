@@ -28,12 +28,12 @@ def parse_vec(raw: str) -> list[float]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hyde", default="/tmp/hyde-result.json")
-    ap.add_argument("--psql", nargs=argparse.REMAINDER, required=True,
-                    help="放在 -- 之后的 psql 前缀命令，原样传给 subprocess")
+    ap.add_argument("--psql", required=True,
+                    help="psql 前缀命令字符串，按 shell 规则切分后传给 subprocess")
     args = ap.parse_args()
 
     results = json.loads(Path(args.hyde).read_text())
-    base = args.psql + ["-c"]
+    base = shlex.split(args.psql) + ["-c"]
     print(f"{'query':44s} {'target':34s} {'q→t':>7s} {'hyde→t':>8s} {'最好':>6s}")
 
     for item in results:
