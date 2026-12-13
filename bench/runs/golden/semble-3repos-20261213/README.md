@@ -31,3 +31,22 @@ OCE 侧由 `scripts/bench-semble.py` 产生，指标逐字对齐 `csp-bench/src/
 结论：优势按语言分布——OCE 在 Python +0.078、JS +0.021；csp 在 Go +0.142。
 无稳定胜者。OCE 的短板是 Go 的 semantic 类（0.713），失败题集中在 HTTP 中间件/
 辅助函数的「功能描述→实现位置」映射；csp 的 BM25 对 Go 声明式语法匹配更直接。
+## 第四轮：gin 专项（quota + 选择器顺序）
+
+改动：RETRIEVAL_SOURCE_QUOTA=60（融合池为测试/文档预留席位），以及配额开启时选择器覆盖 pass 优先实现文件。
+
+| Repo | 改动前 | 改动后 | csp |
+|---|---:|---:|---:|
+| gin | 0.7671 | 0.8202 | 0.9088 |
+| fastapi | 0.8264 | 0.8264 | 0.7484 |
+| express | 0.9083 | 0.9083 | 0.8869 |
+
+gin 的提升来自三处修复的叠加：quota 分配（池内测试文件占 50-76%，实现文件被 fuse 截断挤出）、单路召回时 quota 也生效（单句查询只产生一路召回）、选择器覆盖 pass 优先实现文件（实现 chunk 排 76-117 名，按池序遍历被前 10 个不同路径占满席位）。
+
+剩余差距的性质（已确认，非管线问题）：
+
+- 离线 cosine：joinPaths 0.4163 已是 10 候选里最高，全库排 110。
+- trgm 词法路：目标 chunk word_similarity 0.11-0.15，阈值 0.3 不过线，命中数为 0——trgm 是为中文设计的，对英文 semantic 查询无效。
+- 池内名次：主目标 json.go:24 排第 3，次目标 default_validator.go 排 95/96。
+
+结论：gin 剩余 0.089 的差距是 embedding 对英文功能短语到代码实现的语义距离，不是排序或配额问题。csp 的 BM25 用词面 OR 匹配独立命中 json.go 与 default_validator.go，我们的词法路 AND 太严或 trigram 不过线。
