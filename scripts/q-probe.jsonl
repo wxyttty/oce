@@ -1,0 +1,4 @@
+{"id":"P1","category":"probe","difficulty":3,"query":"`check_for_updates` 是如何从 UI 触发的？","expected_files":["src/lib/api/settings.ts"],"must_contain":[]}
+{"id":"P2","category":"probe","difficulty":3,"query":"check_for_updates","expected_files":["src/lib/api/settings.ts"],"must_contain":[]}
+{"id":"P3","category":"probe","difficulty":3,"query":"`get_app_config_path` 的前后端调用关系？","expected_files":["src/lib/api/settings.ts"],"must_contain":[]}
+{"id":"P4","category":"probe","difficulty":3,"query":"get_app_config_path","expected_files":["src-tauri/src/commands/config.rs"],"must_contain":[]}
