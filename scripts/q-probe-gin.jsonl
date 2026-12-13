@@ -1,0 +1,3 @@
+{"id":"G1","category":"semantic","difficulty":3,"query":"utility helpers for path detection and content-type formatting","expected_files":["utils.go"],"must_contain":[]}
+{"id":"G2","category":"semantic","difficulty":3,"query":"multipart form and file upload handling","expected_files":["context.go"],"must_contain":[]}
+{"id":"G3","category":"semantic","difficulty":3,"query":"JSON request binding and validation","expected_files":["binding/json.go"],"must_contain":[]}

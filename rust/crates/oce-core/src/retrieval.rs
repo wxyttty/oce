@@ -837,6 +837,16 @@ impl RetrievalPipeline {
                 .collect::<Vec<_>>(),
             hits.len()
         );
+        // 诊断用：融合池全量名次（1-based）。只看头部 10 条无法区分
+        // 「目标未进池」与「进池但排位靠后」，这一行是唯一能给出答案的信号。
+        tracing::debug!(
+            "pipeline: fused pool ranks={}",
+            hits.iter()
+                .enumerate()
+                .map(|(index, hit)| format!("{}:{}:{}", index + 1, hit.path, hit.start_line))
+                .collect::<Vec<_>>()
+                .join(",")
+        );
 
         // 子窗口切分（RETRIEVAL_SPAN_WINDOW_LINES）：融合/合并/rerank 仍按
         // chunk 粒度（RRF 名次语义、reranker 看到的文档与关闭时一致——
