@@ -443,8 +443,20 @@ impl BlobRepository for PgBlobRepository {
 
     async fn find_expired(&self, ttl_days: u32, batch_size: usize) -> OceResult<Vec<String>> {
         let threshold = Utc::now() - chrono::Duration::days(ttl_days as i64);
+        // 只按 last_seen 挑候选不安全：chain_members.blob_name 没有到 blobs 的外键，
+        // 被未过期链引用的 blob 若 last_seen 偏旧（例如仅通过 batch-upload 登记进链、
+        // 该路径不 touch 成员），会被 GC 误删，随后 checkpoint 按链过滤时该 blob 已不存在。
+        // 排除仍被 updated_at >= threshold 的链引用的 blob。
         let names: Vec<String> = sqlx::query_scalar(
-            "SELECT blob_name FROM blobs WHERE last_seen < $1 LIMIT $2",
+            "SELECT b.blob_name FROM blobs b
+             WHERE b.last_seen < $1
+               AND NOT EXISTS (
+                 SELECT 1 FROM chain_members cm
+                 JOIN chains ch ON ch.chain_id = cm.chain_id
+                 WHERE cm.blob_name = b.blob_name AND ch.updated_at >= $1
+               )
+             ORDER BY b.last_seen
+             LIMIT $2",
         )
         .bind(threshold)
         .bind(batch_size as i64)
