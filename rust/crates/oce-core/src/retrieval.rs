@@ -379,6 +379,32 @@ fn merge_exact_hits(
 }
 
 /// 符号定位时，框架 endpoint 定义稳定优先于同名内部实现（对应 `_promote_symbol_endpoints`）。
+/// 符号定位题（"某符号在哪个文件定义"）：重排实测有害。
+///
+/// cc-switch symbol_location 无重排 18.49 → 8B 重排 15.63，
+/// Q31/Q35/Q74 的定义文件从第 1 降到第 2。这类查询的答案由精确
+/// 符号/path 召回直接给出，语义重排只会把"看起来像"的 chunk 排上来。
+pub(crate) fn is_symbol_location_query(query: &str) -> bool {
+    const LOCATION_MARKERS: [&str; 11] = [
+        "实现位置",
+        "实现文件",
+        "源码位置",
+        "哪个文件",
+        "在哪个文件",
+        "在哪里定义",
+        "哪里定义",
+        "函数在哪",
+        "defined",
+        "definition",
+        "implementation",
+    ];
+    if classify_query_intent(query) != Intent::Symbol {
+        return false;
+    }
+    let folded = query.to_lowercase();
+    LOCATION_MARKERS.iter().any(|m| folded.contains(m))
+}
+
 fn promote_symbol_endpoints(query: &str, hits: Vec<SearchHit>) -> Vec<SearchHit> {
     if classify_query_intent(query) != Intent::Symbol {
         return hits;
@@ -776,10 +802,12 @@ impl RetrievalPipeline {
             };
 
         let mut rerank_degraded: Option<String> = None;
+        // 符号定位题跳过重排：答案由精确召回直接给出，语义重排实测降级。
+        let skip_rerank = is_symbol_location_query(query);
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("rerank"));
-            // rerank 冷却期内直接保序回退，不再打外部端点
-            if self.cooldowns.rerank.is_down() {
+            // rerank 冷却期内、或符号定位题，直接保序回退，不打外部端点
+            if skip_rerank || self.cooldowns.rerank.is_down() {
                 hits
             } else {
                 // rerank 失败保序回退（Python 侧 rerank 异常向上抛，这里选择不丢召回）
@@ -1437,7 +1465,8 @@ impl RetrievalPipeline {
         let mut rerank_degraded: Option<String> = None;
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("rerank"));
-            if self.cooldowns.rerank.is_down() {
+            // 与主链路同一规则：符号定位题跳过重排
+            if is_symbol_location_query(query) || self.cooldowns.rerank.is_down() {
                 hits
             } else {
                 match self.reranker.rerank(query, hits.clone()).await {
