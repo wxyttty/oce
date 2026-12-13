@@ -58,6 +58,9 @@ pub struct CoverageSelector {
     /// rank 分离权重（RETRIEVAL_SELECTOR_RANK_WEIGHT，0=关）：gain 混入
     /// exp(-rank/8) 项，打破 rerank 分数饱和的平局
     rank_weight: f32,
+    /// 覆盖 pass 是否优先实现文件（由 composition root 按 RETRIEVAL_SOURCE_QUOTA
+    /// 注入）。不在 selector 内部读环境变量，否则选择器与 pipeline 可能用不同配置。
+    prefer_implementation: bool,
 }
 
 impl CoverageSelector {
@@ -84,7 +87,14 @@ impl CoverageSelector {
             max_chars,
             overlap_threshold,
             rank_weight,
+            prefer_implementation: false,
         })
+    }
+
+    /// 设置覆盖 pass 是否优先实现文件（RETRIEVAL_SOURCE_QUOTA>0 时由装配层注入）。
+    pub fn with_prefer_implementation(mut self, prefer: bool) -> Self {
+        self.prefer_implementation = prefer;
+        self
     }
 
     pub fn select(&self, hits: &[SearchHit], top_k: usize) -> Vec<SearchHit> {
@@ -105,23 +115,25 @@ impl CoverageSelector {
         // 来源配额开启时，覆盖 pass 先看实现文件：池内实现 chunk 排在 76–117 名，
         // 按池序遍历会让前 10 个不同路径（tree.go / gin.go / binding/*）占满席位，
         // utils.go:76 永远轮不到（gin 实测 quota 前后该题均 0 分）。
-        // 只重排不改过滤：预算、重叠、上限判断全部照旧。
-        let hits: Vec<SearchHit> = if crate::retrieval::source_quota_active() {
-            let mut ordered: Vec<SearchHit> = Vec::with_capacity(hits.len());
-            let mut low: Vec<SearchHit> = Vec::new();
-            for hit in hits {
+        //
+        // 只重排**遍历顺序**，不动 hits 数组与下标：bundles 的成员编号来自原候选
+        // 数组，重排数组会让编号指向错误片段（context bundle 开启时静默错配）。
+        let visit_order: Vec<usize> = if self.prefer_implementation {
+            let mut high: Vec<usize> = Vec::with_capacity(hits.len());
+            let mut low: Vec<usize> = Vec::new();
+            for (index, hit) in hits.iter().enumerate() {
                 if crate::retrieval::is_low_priority_source(&hit.path) {
-                    low.push(hit.clone());
+                    low.push(index);
                 } else {
-                    ordered.push(hit.clone());
+                    high.push(index);
                 }
             }
-            ordered.extend(low);
-            ordered
+            high.extend(low);
+            high
         } else {
-            hits.to_vec()
+            (0..hits.len()).collect()
         };
-        let bundle_of = bundle_index(&hits, bundles);
+        let bundle_of = bundle_index(hits, bundles);
 
         let mut selected: Vec<SearchHit> = Vec::new();
         let mut path_counts: HashMap<String, usize> = HashMap::new();
@@ -131,7 +143,8 @@ impl CoverageSelector {
         let mut dup_guard = DupGuard::default();
 
         for prefer_new_path in [true, false] {
-            for (index, hit) in hits.iter().enumerate() {
+            for &index in &visit_order {
+                let hit = &hits[index];
                 if selected.len() >= top_k {
                     continue;
                 }
@@ -142,7 +155,7 @@ impl CoverageSelector {
                 let allow_over_budget = selected.is_empty();
                 self.seat_with_bundle(
                     index,
-                    &hits,
+                    hits,
                     &bundle_of,
                     &mut selected,
                     &mut seen,
@@ -583,6 +596,20 @@ mod tests {
     }
 
     #[test]
+    fn prefer_implementation_keeps_bundle_indices_stable() {
+        // bundles 的成员编号来自原候选数组；重排数组会让编号指向错误片段。
+        let a = hit("pkg/impl.go", 1, 10, "impl", 0.9);
+        let b = hit("pkg/impl_test.go", 1, 10, "test", 0.9);
+        let c = hit("other.go", 1, 10, "other", 0.8);
+        let hits = vec![a, b, c];
+        let bundles = vec![vec![0, 1]];
+        let s = CoverageSelector::new(5, 32_000, 0.6, 0.0)
+            .unwrap()
+            .with_prefer_implementation(true);
+        let out = s.select_with_bundles(&hits, &bundles, 3);
+        assert!(out.iter().any(|h| h.path == "pkg/impl.go"));
+        assert!(out.iter().any(|h| h.path == "pkg/impl_test.go"));
+    }    #[test]
     fn byte_identical_copies_never_take_a_second_seat() {
         // flask Q52 场景：根 LICENSE.txt 与 examples/*/LICENSE.txt 字节级相同
         let s = CoverageSelector::new(2, 32_000, 0.6, 0.0).unwrap();

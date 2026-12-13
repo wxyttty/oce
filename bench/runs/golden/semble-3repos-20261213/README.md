@@ -43,10 +43,13 @@ OCE 侧由 `scripts/bench-semble.py` 产生，指标逐字对齐 `csp-bench/src/
 
 gin 的提升来自三处修复的叠加：quota 分配（池内测试文件占 50-76%，实现文件被 fuse 截断挤出）、单路召回时 quota 也生效（单句查询只产生一路召回）、选择器覆盖 pass 优先实现文件（实现 chunk 排 76-117 名，按池序遍历被前 10 个不同路径占满席位）。
 
-剩余差距的性质（已确认，非管线问题）：
+以下为观测，未做归因：
 
 - 离线 cosine：joinPaths 0.4163 已是 10 候选里最高，全库排 110。
 - trgm 词法路：目标 chunk word_similarity 0.11-0.15，阈值 0.3 不过线，命中数为 0——trgm 是为中文设计的，对英文 semantic 查询无效。
-- 池内名次：主目标 json.go:24 排第 3，次目标 default_validator.go 排 95/96。
+- 池内名次（一次查询）：主目标 json.go:24 排第 3，次目标 default_validator.go 排 95/96——只覆盖一次查询。
 
-结论：gin 剩余 0.089 的差距是 embedding 对英文功能短语到代码实现的语义距离，不是排序或配额问题。csp 的 BM25 用词面 OR 匹配独立命中 json.go 与 default_validator.go，我们的词法路 AND 太严或 trigram 不过线。
+观测（未做归因）：离线 cosine 只覆盖 10 个片段，joinPaths 0.4163 是其中最高但推不出全库名次；diag-embed.py 默认
+EMBED_QUERY_INSTRUCTION 为空，而服务端对 Qwen3 有非空默认指令，诊断与生产输入可能不同。
+trgm 的 <% 用的是 word_similarity_threshold（默认 0.6），只证明一个查询返回零条。
+这些都不足以宣称「剩余 0.089 全是 embedding 能力差距」。
