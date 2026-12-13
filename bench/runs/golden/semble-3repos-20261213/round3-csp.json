@@ -1,0 +1,84 @@
+{
+  "tool": "csp",
+  "variant": "default",
+  "model": "minishlab/blink-code-16M-int8",
+  "model_revision": "fab6ed20c9564d7c2b285cabcb977b21544bcd2c",
+  "retriever": "minishlab/shimmer@5340bba846fb05cd1f1b8f027f2659f5fdbf2f06",
+  "annotations": "MinishLab/semble@22a6c4c6ec1a35ada3ac9dac7682df26f302576c",
+  "repo_count": 3,
+  "query_count": 60,
+  "summary": {
+    "ndcg10": 0.848,
+    "ndcg5": 0.8265,
+    "tokens": 1606.0,
+    "by_category": {
+      "architecture": 0.8055,
+      "semantic": 0.8113,
+      "symbol": 1.0
+    }
+  },
+  "by_language": {
+    "go": {
+      "repos": 1,
+      "ndcg10": 0.9088,
+      "ndcg5": 0.9088,
+      "tokens": 1587.0
+    },
+    "javascript": {
+      "repos": 1,
+      "ndcg10": 0.8869,
+      "ndcg5": 0.8403,
+      "tokens": 1592.0
+    },
+    "python": {
+      "repos": 1,
+      "ndcg10": 0.7484,
+      "ndcg5": 0.7304,
+      "tokens": 1639.0
+    }
+  },
+  "repos": [
+    {
+      "repo": "express",
+      "language": "javascript",
+      "chunks": 102,
+      "queries": 20,
+      "tokens": 1592,
+      "ndcg5": 0.8403286798191363,
+      "ndcg10": 0.886869770370847,
+      "by_category": {
+        "architecture": 0.8401697457584164,
+        "semantic": 0.8856207187108023,
+        "symbol": 1.0
+      }
+    },
+    {
+      "repo": "fastapi",
+      "language": "python",
+      "chunks": 1188,
+      "queries": 20,
+      "tokens": 1639,
+      "ndcg5": 0.7303954251308948,
+      "ndcg10": 0.7483791456147946,
+      "by_category": {
+        "architecture": 0.6596870151906892,
+        "semantic": 0.6687217257451333,
+        "symbol": 1.0
+      }
+    },
+    {
+      "repo": "gin",
+      "language": "go",
+      "chunks": 1171,
+      "queries": 20,
+      "tokens": 1587,
+      "ndcg5": 0.9087544734906563,
+      "ndcg10": 0.9087544734906563,
+      "by_category": {
+        "architecture": 0.9167226609004692,
+        "semantic": 0.8795230458554827,
+        "symbol": 1.0
+      }
+    }
+  ]
+}

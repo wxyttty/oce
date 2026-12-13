@@ -1,0 +1,729 @@
+{
+  "engine": "oce",
+  "datasetId": "semble@22a6c4c",
+  "baseUrl": "http://192.168.8.180:8986",
+  "config": "semble-ndcg",
+  "elapsedSeconds": 172.1,
+  "overall": {
+    "queries": 60,
+    "ndcg10": 0.8339,
+    "ndcg5": 0.7985,
+    "byCategory": {
+      "architecture": 0.7827,
+      "semantic": 0.8208,
+      "symbol": 0.9618
+    }
+  },
+  "repos": {
+    "fastapi": {
+      "queries": 20,
+      "ndcg10": 0.8264,
+      "ndcg5": 0.7878,
+      "byCategory": {
+        "architecture": 0.7835,
+        "semantic": 0.8078,
+        "symbol": 0.9161
+      },
+      "blobs": 53,
+      "p50Ms": 733,
+      "skipped": []
+    },
+    "express": {
+      "queries": 20,
+      "ndcg10": 0.9083,
+      "ndcg5": 0.875,
+      "byCategory": {
+        "architecture": 0.8095,
+        "semantic": 0.95,
+        "symbol": 1.0
+      },
+      "blobs": 6,
+      "p50Ms": 656,
+      "skipped": []
+    },
+    "gin": {
+      "queries": 20,
+      "ndcg10": 0.7671,
+      "ndcg5": 0.7328,
+      "byCategory": {
+        "architecture": 0.7505,
+        "semantic": 0.7127,
+        "symbol": 1.0
+      },
+      "blobs": 130,
+      "p50Ms": 763,
+      "skipped": []
+    }
+  },
+  "detail": {
+    "fastapi": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.8264,
+        "ndcg5": 0.7878,
+        "byCategory": {
+          "architecture": 0.7835,
+          "semantic": 0.8078,
+          "symbol": 0.9161
+        },
+        "blobs": 53,
+        "p50Ms": 733,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "how does dependency injection work",
+          "category": "architecture",
+          "ranks": [
+            1,
+            3,
+            9
+          ],
+          "n_relevant": 3,
+          "ndcg10": 0.8451850618939637,
+          "ndcg5": 0.7039180890341347
+        },
+        {
+          "query": "request validation and error handling",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how are routes registered",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "websocket endpoint implementation",
+          "category": "semantic",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "OpenAPI schema generation",
+          "category": "semantic",
+          "ranks": [
+            2,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6934264036172708,
+          "ndcg5": 0.6934264036172708
+        },
+        {
+          "query": "middleware stack and CORS",
+          "category": "semantic",
+          "ranks": [
+            1,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.9197207891481876,
+          "ndcg5": 0.9197207891481876
+        },
+        {
+          "query": "file upload handling",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "response model serialization",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.38685280723454163,
+          "ndcg5": 0.38685280723454163
+        },
+        {
+          "query": "running work after returning an HTTP response without blocking",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "security and OAuth2 authentication",
+          "category": "semantic",
+          "ranks": [
+            1,
+            6
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8315546295836225,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how is response validation and serialization applied before sending",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how are nested and sub-dependencies resolved",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how does FastAPI run sync route functions without blocking",
+          "category": "architecture",
+          "ranks": [
+            6,
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8315546295836225,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how are path parameters extracted and type-converted",
+          "category": "architecture",
+          "ranks": [
+            4,
+            3
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.5706417189553201,
+          "ndcg5": 0.5706417189553201
+        },
+        {
+          "query": "how does exception propagation work through dependency injection",
+          "category": "architecture",
+          "ranks": [
+            2,
+            5
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6240505200038379,
+          "ndcg5": 0.6240505200038379
+        },
+        {
+          "query": "Depends",
+          "category": "symbol",
+          "ranks": [
+            8,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.5802792108518124,
+          "ndcg5": 0.38685280723454163
+        },
+        {
+          "query": "HTTPException",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "APIRouter",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "BackgroundTasks",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "OAuth2PasswordBearer",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    },
+    "express": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.9083,
+        "ndcg5": 0.875,
+        "byCategory": {
+          "architecture": 0.8095,
+          "semantic": 0.95,
+          "symbol": 1.0
+        },
+        "blobs": 6,
+        "p50Ms": 656,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "application initialization and default configuration",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "request API helpers and header access",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "response sending and content negotiation",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "template view lookup and rendering",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "response",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "utility functions for content type detection and MIME handling",
+          "category": "semantic",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "how sub-applications are mounted with use() and path prefix stripping",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how express creates the app function and attaches prototype methods",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "application",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "res.send body encoding and ETag generation",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "JSON response serialization and JSONP callback support",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how res.redirect builds the Location header and status code",
+          "category": "architecture",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "cookie setting and signing on the response",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how app.render resolves views and calls the template engine",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "app.set and settings storage",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how app.handle dispatches requests through the middleware stack",
+          "category": "architecture",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "content negotiation with req.accepts",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "request hostname and IP address resolution behind proxies",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "static file serving with res.sendFile",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "view",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    },
+    "gin": {
+      "summary": {
+        "queries": 20,
+        "ndcg10": 0.7671,
+        "ndcg5": 0.7328,
+        "byCategory": {
+          "architecture": 0.7505,
+          "semantic": 0.7127,
+          "symbol": 1.0
+        },
+        "blobs": 130,
+        "p50Ms": 763,
+        "skipped": []
+      },
+      "queries": [
+        {
+          "query": "how routes are grouped and registered",
+          "category": "architecture",
+          "ranks": [
+            1,
+            7
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.8175295903539445,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "radix tree path matching",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "request context lifecycle and helpers",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "catching runtime panics in request handlers and returning 500",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "JSON request binding and validation",
+          "category": "architecture",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.38685280723454163,
+          "ndcg5": 0.38685280723454163
+        },
+        {
+          "query": "how the Gin Engine embeds RouterGroup and uses Context per request",
+          "category": "architecture",
+          "ranks": [
+            1,
+            5,
+            8
+          ],
+          "n_relevant": 3,
+          "ndcg10": 0.7988614740430418,
+          "ndcg5": 0.6508205185601091
+        },
+        {
+          "query": "logging middleware and access log format",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "JSON response rendering",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "HTML template rendering",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "query parameter and URL path variable extraction",
+          "category": "semantic",
+          "ranks": [
+            2
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.6309297535714575,
+          "ndcg5": 0.6309297535714575
+        },
+        {
+          "query": "multipart form and file upload handling",
+          "category": "semantic",
+          "ranks": [
+            7
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.3333333333333333,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "error types and per-request error collection",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "form data binding for URL-encoded requests",
+          "category": "semantic",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 2,
+          "ndcg10": 0.6131471927654584,
+          "ndcg5": 0.6131471927654584
+        },
+        {
+          "query": "how validators are plugged in for struct binding",
+          "category": "architecture",
+          "ranks": [
+            3
+          ],
+          "n_relevant": 1,
+          "ndcg10": 0.5,
+          "ndcg5": 0.5
+        },
+        {
+          "query": "how middleware is applied globally and to route groups",
+          "category": "architecture",
+          "ranks": [
+            1,
+            2
+          ],
+          "n_relevant": 2,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "utility helpers for path detection and content-type formatting",
+          "category": "semantic",
+          "ranks": [],
+          "n_relevant": 1,
+          "ndcg10": 0.0,
+          "ndcg5": 0.0
+        },
+        {
+          "query": "Engine",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "Context",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "RouterGroup",
+          "category": "symbol",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        },
+        {
+          "query": "how Abort and response writing prevent further handler execution",
+          "category": "architecture",
+          "ranks": [
+            1
+          ],
+          "n_relevant": 1,
+          "ndcg10": 1.0,
+          "ndcg5": 1.0
+        }
+      ]
+    }
+  }
+}
