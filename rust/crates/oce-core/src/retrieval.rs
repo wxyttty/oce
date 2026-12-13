@@ -769,6 +769,15 @@ impl RetrievalPipeline {
             )
         };
 
+        tracing::debug!(
+            "pipeline: fused pool head={:?} size={}",
+            hits.iter()
+                .take(10)
+                .map(|hit| (hit.path.as_str(), hit.start_line, hit.score))
+                .collect::<Vec<_>>(),
+            hits.len()
+        );
+
         // 子窗口切分（RETRIEVAL_SPAN_WINDOW_LINES）：融合/合并/rerank 仍按
         // chunk 粒度（RRF 名次语义、reranker 看到的文档与关闭时一致——
         // reranker 的词法偶好需要整段上下文携带，孤立窗口实测会掉分），
@@ -1179,17 +1188,29 @@ impl RetrievalPipeline {
         if identifiers.is_empty() {
             return vec![];
         }
-        match store
-            .search_exact(
-                &identifiers,
-                allowed_blob_names,
-                self.settings.default_top_k,
-            )
-            .await
-        {
-            Ok(hits) => hits,
-            Err(_) => vec![], // 精确召回失败回退语义候选
+        let outcome = store
+        .search_exact(
+            &identifiers,
+            allowed_blob_names,
+            self.settings.default_top_k,
+        )
+        .await;
+    match outcome {
+        Ok(hits) => {
+            // 候选级诊断：只看数量无法区分「没召回」与「召回后被截断/挤出」。
+            tracing::debug!(
+                "exact recall: identifiers={:?} hits={} paths={:?}",
+                identifiers,
+                hits.len(),
+                hits.iter()
+                    .take(8)
+                    .map(|hit| (hit.path.as_str(), hit.start_line))
+                    .collect::<Vec<_>>()
+            );
+            hits
         }
+        Err(_) => vec![], // 精确召回失败回退语义候选
+    }
     }
 
     /// 图扩展候选：从锚点正文现算静态调用关系，把被调符号的**跨文件**定义召回成一路候选。
