@@ -232,7 +232,7 @@ async def run(args):
         results[name] = {
         "summary": summary,
         "rows": rows,
-        "queries": len(rows),
+        "queries": rows,
     }
         print(
             f"[{name}] ndcg@10={summary['ndcg10']:.4f} "
