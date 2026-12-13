@@ -127,6 +127,10 @@ pub enum LexicalMode {
     Gated,
     /// 全 query 文本进 tsquery（验证无门控词法路的价值）。
     Full,
+    /// pg_trgm 三元组检索：`simple` 配置对中文不分词（整句成一个 token），
+    /// 词法路对中文等于关闭。trigram 对任意字符生效，且不需要重新嵌入，
+    /// 只需建一次 GIN 索引。
+    Trgm,
 }
 
 impl LexicalMode {
@@ -134,6 +138,7 @@ impl LexicalMode {
         match s {
             "off" => Self::Off,
             "full" => Self::Full,
+            "trgm" => Self::Trgm,
             _ => Self::Gated,
         }
     }
@@ -158,6 +163,19 @@ impl PgVectorStore {
         model_fingerprint: String,
         lexical: LexicalMode,
     ) -> Result<Self, String> {
+        // Trgm 词法路需要 pg_trgm（中文不分词的替代）。扩展装不上就启动失败：
+        // 静默退回 Gated 会让「配了 trgm 却按标识符过滤」看起来像没效果。
+        if matches!(lexical, LexicalMode::Trgm) {
+            let ok = sqlx::raw_sql("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+                .execute(&pool)
+                .await
+                .is_ok();
+            if !ok {
+                return Err(
+                    "PGVECTOR_LEXICAL=trgm 需要 pg_trgm 扩展，CREATE EXTENSION 失败".into(),
+                );
+            }
+        }
         // pgvector 镜像只提供扩展文件，不负责在目标库中启用；启动时幂等建扩展。
         sqlx::raw_sql("CREATE EXTENSION IF NOT EXISTS vector")
             .execute(&pool)
@@ -187,6 +205,17 @@ impl PgVectorStore {
             .execute(&pool)
             .await
             .map_err(|e| format!("建表失败: {e}"))?;
+
+        if matches!(lexical, LexicalMode::Trgm) {
+            // trgm 索引建在 content 上，一次性成本；已存在则跳过。
+            sqlx::raw_sql(
+                "CREATE INDEX IF NOT EXISTS idx_chunk_vectors_content_trgm \
+                 ON chunk_vectors USING gin (content gin_trgm_ops)",
+            )
+            .execute(&pool)
+            .await
+            .map_err(|e| format!("创建 pg_trgm 索引失败: {e}"))?;
+        }
 
         let existing: Option<String> = sqlx::query_scalar(
             "SELECT value FROM vector_index_meta WHERE key = 'model_fingerprint'",
@@ -287,11 +316,39 @@ impl PgVectorStore {
                 }
             }
             LexicalMode::Full => Some(query.to_string()),
+            // Trgm 用原文：不分词，直接交给 similarity 比较
+            LexicalMode::Trgm => Some(query.to_string()),
         }
     }
 
     /// ts_rank 词法检索（scope 过滤），返回 (content_hash, blob_name, rank)。
     /// ts_rank 非 BM25（无 IDF/文档长度归一），但标识符精确匹配信号等价。
+    /// pg_trgm 三元组检索：中文不分词也能命中。';
+    /// 阈值 0.3 是保守起点；trigram 相似度对短查询偏宽松，靠 RRF 与 dense 融合。
+    async fn trgm_search(
+        &self,
+        query: &str,
+        allowed_blob_names: Option<&[String]>,
+        limit: usize,
+    ) -> OceResult<Vec<(String, String, f32)>> {
+        let (scope_sql, next_param) = Self::scope_clause(allowed_blob_names);
+        let sql = format!(
+            // 用 word_similarity（查询对 content 的**任意子串**取最大相似度），
+            // 而不是 similarity（整段比较）——代码 chunk 很长，整段相似度会被稀释到
+            // 接近 0，<% 才是「查询出现在这段内容里」的正确语义。
+            "SELECT content_hash, blob_name, word_similarity($1, content)::float4 AS rank
+             FROM chunk_vectors
+             WHERE $1 <% content{scope_sql}
+             ORDER BY rank DESC
+             LIMIT {limit}"
+        );
+        let mut q = sqlx::query_as::<_, (String, String, f32)>(&sql).bind(query);
+        if next_param == 2 {
+            q = q.bind(allowed_blob_names.map(|s| s.to_vec()));
+        }
+        q.fetch_all(&self.pool).await.map_err(pg_err)
+    }
+
     async fn lexical_search(
         &self,
         tsquery: &str,
@@ -377,9 +434,16 @@ impl SearchStore for PgVectorStore {
         // 融合 key = content_hash + blob_name（同内容 chunk 跨 blob 共享行，
         // blob_name 区分作用域）。
         if let Some(tsquery) = self.lexical_text(query) {
-            let lex = self
-                .lexical_search(&tsquery, allowed_blob_names, top_k.max(30))
-                .await?;
+            let lex = match self.lexical {
+                LexicalMode::Trgm => {
+                    self.trgm_search(&tsquery, allowed_blob_names, top_k.max(30))
+                        .await?
+                }
+                _ => {
+                    self.lexical_search(&tsquery, allowed_blob_names, top_k.max(30))
+                        .await?
+                }
+            };
             if !lex.is_empty() {
                 const RRF_K: f32 = 60.0;
                 let key = |h: &SearchHit| format!("{}\0{}", h.content_hash, h.blob_name);
