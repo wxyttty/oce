@@ -402,14 +402,9 @@ impl IndexingPipeline {
                 for (chunk, vector) in batch.iter().zip(vectors) {
                     vectors_by_chunk.insert(chunk.chunk_id(), vector);
                 }
-                self.blob_repo
-                    .mark_embedded(
-                        &batch
-                            .iter()
-                            .map(|c| c.content_hash.clone())
-                            .collect::<Vec<_>>(),
-                    )
-                    .await?;
+                // 注意：chunks.embedded 在**向量真正写入之后**才标记（见下方
+                // mark_embedded 调用）。此前在这里就置 true，一旦 upsert 失败，
+                // chunks 已是 embedded 而 chunk_vectors 为空，重传也不会补嵌。
                 embedded += batch.len();
             }
 
@@ -497,12 +492,27 @@ impl IndexingPipeline {
                     }])
                     .await?;
             }
+            // 向量与文档都写成功后才标记 embedded：否则 chunks 已是 embedded、
+            // chunk_vectors 为空，重传不会补嵌（曾导致 dense 召回全 0 条）。
+            let embedded_hashes: Vec<String> = by_blob
+                .values()
+                .flat_map(|chunks| chunks.iter().map(|c| c.content_hash.clone()))
+                .collect();
+            let mut seen_hashes = std::collections::HashSet::new();
+            let embedded_hashes: Vec<String> = embedded_hashes
+                .into_iter()
+                .filter(|hash| seen_hashes.insert(hash.clone()))
+                .collect();
+            self.blob_repo.mark_embedded(&embedded_hashes).await?;
             Ok(())
         }
         .await;
 
         if let Err(exc) = result {
             if mark_failures {
+                // 整批失败：本批所有 blob 都可能未写入（向量写入是按 blob 循环的，
+                // 无法区分已完成与未完成），统一标记 error 并保留原因，避免
+                // 停在 pending 让客户端无限轮询。
                 for blob in &blobs {
                     let mut b = blob.clone();
                     b.mark_error(format!("{exc}"));
@@ -613,6 +623,41 @@ pub fn content_meaningful(content: &str) -> bool {
 
 /// `_classify` 的 blob 状态分类（find_missing / blob-status 共用）。
 /// 依赖仅限 BlobRepository 端口方法，放 core 供仓储实现共享。
+/// 三分类版本：把 error 从 nonindexed 里拆出来。
+///
+/// 只用 `!is_ready()` 会把 error 也算成「还在索引」，客户端于是无限轮询
+/// 一个永远不会 ready 的 blob。error 是终态，必须单独上报。
+pub async fn classify_blob_status_detailed(
+    repo: &dyn BlobRepository,
+    blob_names: Vec<String>,
+) -> OceResult<(Vec<String>, Vec<String>, Vec<String>)> {
+    if blob_names.is_empty() {
+        return Ok((vec![], vec![], vec![]));
+    }
+    let exists = repo.exists_many(&blob_names).await?;
+    let unknown: Vec<String> = blob_names
+        .iter()
+        .filter(|n| !exists.get(*n).copied().unwrap_or(false))
+        .cloned()
+        .collect();
+    let existing: Vec<String> = blob_names
+        .iter()
+        .filter(|n| exists.get(*n).copied().unwrap_or(false))
+        .cloned()
+        .collect();
+    let blobs = repo.get_many(&existing).await?;
+    let mut failed: Vec<String> = Vec::new();
+    let mut nonindexed: Vec<String> = Vec::new();
+    for name in existing {
+        match blobs.get(&name).map(|b| &b.status) {
+            Some(BlobStatus::Ready) => {}
+            Some(BlobStatus::Error) => failed.push(name),
+            _ => nonindexed.push(name),
+        }
+    }
+    Ok((unknown, nonindexed, failed))
+}
+
 pub async fn classify_blob_status(
     repo: &dyn BlobRepository,
     blob_names: Vec<String>,

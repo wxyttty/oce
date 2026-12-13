@@ -333,7 +333,7 @@ async fn blob_status(
     Json(req): Json<BlobStatusRequest>,
 ) -> ApiResult<BlobStatusResponse> {
     verify_api_key(&headers, &state)?;
-    let (unknown, nonindexed, checkpoint_not_found) = state
+    let (unknown, nonindexed, failed, checkpoint_not_found) = state
         .application
         .blob_status(
             req.blobs.added_blobs,
@@ -344,6 +344,7 @@ async fn blob_status(
     Ok(Json(BlobStatusResponse {
         unknown_blob_names: unknown,
         nonindexed_blob_names: nonindexed,
+        failed_blob_names: failed,
         checkpoint_not_found,
     }))
 }

@@ -5,7 +5,9 @@ use oce_core::blob::Blob;
 use oce_core::chain::{Chain, ChainRepository};
 use oce_core::error::{OceError, OceResult};
 use oce_core::formatter::format_retrieval_with_notes;
-use oce_core::indexing::{classify_blob_status, BlobRepository, IndexingPipeline};
+use oce_core::indexing::{
+    classify_blob_status, classify_blob_status_detailed, BlobRepository, IndexingPipeline,
+};
 use oce_core::metrics::{MetricsSink, RetrievalMetricRecord};
 use oce_core::retrieval::RetrievalPipeline;
 use oce_core::search::{search_hit_key, RetrievalAudit, SearchHit};
@@ -375,8 +377,16 @@ impl RetrievalApplication {
         &self,
         blob_names: Vec<String>,
         checkpoint_id: Option<&str>,
-    ) -> OceResult<(Vec<String>, Vec<String>, bool)> {
-        let (unknown, nonindexed) = classify_blob_status(self.blob_repo.as_ref(), blob_names).await?;
+    ) -> OceResult<(Vec<String>, Vec<String>, Vec<String>, bool)> {
+        let (unknown, nonindexed, failed) =
+            classify_blob_status_detailed(self.blob_repo.as_ref(), blob_names).await?;
+        // error 是终态：单独上报，客户端据此停止轮询而不是等到超时。
+        if !failed.is_empty() {
+            tracing::warn!(
+                "blob-status: {} blob(s) in error state, excluded from nonindexed",
+                failed.len()
+            );
+        }
         let mut checkpoint_not_found = false;
         if let Some(cid) = checkpoint_id.filter(|s| !s.is_empty()) {
             if let Some((chain_id, _)) = Chain::parse_checkpoint_token(cid) {
@@ -385,7 +395,7 @@ impl RetrievalApplication {
                 checkpoint_not_found = true;
             }
         }
-        Ok((unknown, nonindexed, checkpoint_not_found))
+        Ok((unknown, nonindexed, failed, checkpoint_not_found))
     }
 
     /// GC：过期链删除 + 过期 blob 删除（dry_run 只统计；在飞项跳过）。

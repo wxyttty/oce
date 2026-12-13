@@ -141,6 +141,9 @@ pub struct BlobStatusResponse {
     pub unknown_blob_names: Vec<String>,
     #[serde(default)]
     pub nonindexed_blob_names: Vec<String>,
+    /// 处于 error 终态的 blob：不会自行变 ready，客户端应停止轮询并查看原因。
+    #[serde(default)]
+    pub failed_blob_names: Vec<String>,
     #[serde(default)]
     pub checkpoint_not_found: bool,
 }
