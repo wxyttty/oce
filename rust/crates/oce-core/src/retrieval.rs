@@ -1509,10 +1509,10 @@ impl RetrievalPipeline {
             self.settings.rerank_blend_weight,
             self.settings.rrf_k,
         );
-        // 与主链路同一套打分增强：boost 必须在排序之前，否则只改分数不改顺序。
-        let mut hits = hits;
-        crate::boosting::boost_file_coherence(&mut hits, self.settings.file_coherence_weight);
-        crate::boosting::boost_path_keywords(&mut hits, query, self.settings.stem_boost_weight);
+        // 这里刻意不加 boosting：路径链路的分数是「文件级路径分回填 + chunk 内容分」
+        // 混在一起的，文件一致性提升按 chunk 分数聚合会把回填分当成片段分，
+        // 实测把 architecture 类（问题常以「在哪里」结尾，走这条链路）
+        // 从 16.93 压到 12.65。boost 只对纯 chunk 打分的语义链路成立。
         let hits = apply_source_priority(hits, path_query_priority_factor);
 
         let hits = if enable_llm_rerank {
