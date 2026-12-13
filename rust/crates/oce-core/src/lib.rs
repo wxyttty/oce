@@ -11,7 +11,6 @@
 pub mod blob;
 pub mod boosting;
 pub mod broad;
-pub mod capture;
 pub mod chain;
 pub mod chunk;
 pub mod classifier;
