@@ -37,3 +37,8 @@
 - `/admin/reports/index-inventory`：位置级向量覆盖
   （expected/covered/missing/orphan），增量后验收用。
 - 陈旧 embedded 标记的一次性修复 SQL 见 `docs/deploy.md`。
+## 批处理脚本用的是按行号分块的接口，换仓库时必须改测试文件
+
+`scripts/smoke-incremental.py` 的断言依赖固定路径与唯一标识符。换仓库复用时，
+把 `a_path`/`b_path`/`MARKER_*` 改成目标仓库里真实存在的两个多 chunk 文件即可；
+计费规模是 3 个 blob 的嵌入，前提是两文件足够小。
