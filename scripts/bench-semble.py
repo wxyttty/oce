@@ -229,7 +229,11 @@ async def run(args):
         summary["blobs"] = blobs
         summary["p50Ms"] = int(sorted(latencies)[len(latencies) // 2]) if latencies else 0
         summary["skipped"] = skipped[:5]
-        results[name] = {"summary": summary, "queries": rows}
+        results[name] = {
+        "summary": summary,
+        "rows": rows,
+        "queries": len(rows),
+    }
         print(
             f"[{name}] ndcg@10={summary['ndcg10']:.4f} "
             f"ndcg@5={summary['ndcg5']:.4f} blobs={blobs} p50={summary['p50Ms']}ms"
