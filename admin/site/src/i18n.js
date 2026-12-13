@@ -72,6 +72,9 @@ const common = {
   indexHealth: "索引健康",
   blobRetrying: "重试中的数据块",
   pendingEmbed: "待嵌入片段",
+  vectorCoverage: "向量覆盖率",
+  vectorOrphans: "向量孤儿",
+
   stagingRows: "暂存行",
   contentBytes: "内容大小",
   totalTableBytes: "表空间总量",
@@ -366,6 +369,9 @@ const messages = {
     indexHealth: "Index health",
     blobRetrying: "Retrying blobs",
     pendingEmbed: "Pending embeds",
+    vectorCoverage: "Vector coverage",
+    vectorOrphans: "Orphan vectors",
+
     stagingRows: "Staging rows",
     contentBytes: "Content size",
     totalTableBytes: "Total table space",

@@ -187,6 +187,14 @@ pub struct IndexInventoryReport {
     pub chunk_by_type: Vec<CountStat>,
     pub chunk_content_bytes: i64,
     pub blob_chunk_links: u64,
+    /// 已有向量的 chunk 数。与 chunk_total 的比值是**唯一能看到
+    /// 「元数据说已嵌入、向量表为空」的指标**：chunks.embedded 是内容级标记，
+    /// 不会随向量表被清空而重置。
+    pub chunk_vector_total: u64,
+    /// 向量覆盖率 = chunk_vector_total / chunk_total（chunk_total 为 0 时记 1.0）。
+    pub chunk_vector_coverage: f64,
+    /// 向量表里没有对应 chunk 的向量条数（向量表与元数据不一致的信号）。
+    pub vector_orphan_total: u64,
     pub symbol_total: u64,
     #[serde(default)]
     pub symbol_by_kind: Vec<CountStat>,

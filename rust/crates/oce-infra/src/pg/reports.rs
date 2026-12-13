@@ -675,6 +675,27 @@ impl PgReportsReader {
                             .await
                     })
                     .unwrap_or((0, 0));
+                // 向量覆盖率：chunks.embedded 是内容级标记，向量表被清空后它仍是 true，
+                // 只查 embedded 会把「元数据说已嵌入、chunk_vectors 为空」漏掉。
+                // 这里直接比真实向量条数与 chunk 总数。
+                let vector_total: i64 = rt
+                    .block_on(async {
+                        sqlx::query_scalar("SELECT COUNT(*) FROM chunk_vectors")
+                            .fetch_one(pool)
+                            .await
+                    })
+                    .unwrap_or(0);
+                let vector_orphans: i64 = rt
+                    .block_on(async {
+                        sqlx::query_scalar(
+                            "SELECT COUNT(*) FROM chunk_vectors cv
+                             LEFT JOIN chunks c ON c.content_hash = cv.content_hash
+                             WHERE c.content_hash IS NULL",
+                        )
+                        .fetch_one(pool)
+                        .await
+                    })
+                    .unwrap_or(0);
                 let now = Utc::now();
                 let stale = |days: i64| -> u64 {
                     let threshold = now - Duration::days(days);
@@ -706,6 +727,13 @@ impl PgReportsReader {
                     chunk_by_type: group("SELECT chunk_type, COUNT(*) FROM chunks GROUP BY chunk_type"),
                     chunk_content_bytes: chunk_row.1,
                     blob_chunk_links: count("SELECT COUNT(*) FROM blob_chunks").max(0) as u64,
+                    chunk_vector_total: vector_total.max(0) as u64,
+                    chunk_vector_coverage: if chunk_row.0 > 0 {
+                        (vector_total.max(0) as f64 / chunk_row.0 as f64).min(1.0)
+                    } else {
+                        1.0
+                    },
+                    vector_orphan_total: vector_orphans.max(0) as u64,
                     symbol_total: count("SELECT COUNT(*) FROM symbol_occurrences").max(0) as u64,
                     symbol_by_kind: group(
                         "SELECT kind, COUNT(*) FROM symbol_occurrences GROUP BY kind",
