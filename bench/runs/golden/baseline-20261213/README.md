@@ -120,3 +120,61 @@ Q02 `src/flask/__init__.py`、Q52 `LICENSE.txt`。
 结论：图扩展对多文件调用链题的实际收益不稳定，收益集中在单仓库少数题，
 损失分散在两仓库。当前默认保持关闭（`RETRIEVAL_GRAPH_EXPANSION_ENABLED=false`）。
 门控代码保留——它修正了分类器过宽导致的误触发，是后续再评估的正确起点。
+## 第二轮：符号索引与重排取舍（2026-12-13）
+
+### 最终配置
+
+| 项 | 值 |
+|---|---|
+| 召回 | `RETRIEVAL_DEFAULT_TOP_K` 默认 120 |
+| rerank | 关闭（`RERANK_ENABLED=false`） |
+| 意图分类 | 启发式（`RETRIEVAL_INTENT_BACKEND=heuristic`） |
+| coherence | `RETRIEVAL_FILE_COHERENCE_WEIGHT=0.3` |
+| 嵌入批量 | 24（硬上限，见 AGENTS.md） |
+
+### 结果
+
+| 基准 | 基线 | 本轮 | 变化 |
+|---|---:|---:|---:|
+| cc-switch | 151.42 | **154.04** | +2.62 |
+| flask | 164.78 | 162.16 | −2.62 |
+| 合计 | 316.20 | 316.20 | 0 |
+
+cc-switch 分项（相对 control2）：`call_chain` 11.61→16.54（+4.93）、
+`file_exact_match` 14.89→16.63（+1.74）、`cross_language` 15.86→17.06（+1.20）；
+`architecture` 16.93→14.06（−2.87）、`configuration_lookup` 15.76→14.52（−1.24）。
+
+flask 分项（相对 golden）：`call_chain` 19.45→16.97（−2.48）、
+`configuration_lookup` 16.92→15.55（−1.37）、`architecture` 15.69→16.92（+1.23）。
+
+明细：`round2-cc-switch.json`、`round2-flask.json`；
+`round2-cc-switch-prekind.json` 是仅修精确合并、未做 kind 区分时的中间态（148.73）。
+
+### 保留的改动
+
+| 改动 | 证据 | 结论 |
+|---|---|---|
+| `SymbolExtractor` 收录 `invoke("x")` 调用点 | exact recall 从 1 条变 2 条（misc.rs + settings.ts） | 保留 |
+| 精确分与语义分重叠取 max（`absorb_exact_hits`） | P1 探针 0→0.631，与裸符号查询一致 | 保留 |
+| 定义/调用点按意图加权（`symbol_kind`，0.6） | cc `call_chain` +4.93、`api_usage` 8.47→13.94 | 保留，净零 |
+| rerank 输入深度与召回解耦、批量并发、blend | 8B 重排两侧皆未净正 | 保留代码，默认关闭 |
+
+### 未采纳
+
+| 实验 | 结果 |
+|---|---|
+| 24 召回 + 8B 重排 | cc −12.44、flask −1.20 |
+| 重排 blend 1.5 / 路径链路补 boost / 符号题跳过重排 | 138.10 / 137.96 / 136.93，均劣于 151.42 |
+| System One（d3-nano-q8）意图分类 | 200 题 invalid=0、p50 273ms，但标签偏差大，用户否决 |
+| 全局图扩展 / 边际覆盖 / 文件描述 | 分别 −2.95 / −1.86 / −1.83 |
+
+### 已知上限
+
+- flask `file_exact_match` 实际可达 8/10：`uv.lock` 被 `.lock` 后缀忽略、`py.typed` 为空文件。
+- `coherence` 只对语义链路成立；路径增强链路的分数是文件级路径分与 chunk 分的混合，
+  加 `boosting` 会把 `architecture` 从 16.93 压到 12.65（已回退）。
+
+### 待办
+
+- `wait_for_embedding_complete` 在“blob 停在 pending 且无 worker”时会空转到 1 小时超时，
+  已改为 120 秒无进度即失败并给出原因。
