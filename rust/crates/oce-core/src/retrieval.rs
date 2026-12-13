@@ -883,6 +883,31 @@ impl RetrievalPipeline {
             }
         }
 
+        if crate::capture::capture_enabled() {
+            let to_candidates = |source: &str, list: &[SearchHit], name: &str| {
+                let candidates = list
+                    .iter()
+                    .enumerate()
+                    .map(|(i, h)| crate::capture::CapturedCandidate {
+                        source: source.to_string(),
+                        rank: i + 1,
+                        score: h.score,
+                        blob_name: h.blob_name.clone(),
+                        content_hash: h.content_hash.clone(),
+                        path: h.path.clone(),
+                        start_line: h.start_line,
+                        end_line: h.end_line,
+                    })
+                    .collect();
+                (name.to_string(), candidates)
+            };
+            let mut sources = Vec::new();
+            for (index, list) in all_result_lists.iter().enumerate() {
+                sources.push(to_candidates("recall", list, &format!("recall_{index}")));
+            }
+            sources.push(to_candidates("exact", &exact_hits, "exact"));
+            crate::capture::capture_query(query, &sources);
+        }
         tracing::debug!("pipeline: fuse start lists={}", all_result_lists.len());
         let hits = {
             let _g = audit.as_deref_mut().map(|a| a.stage("fuse"));
