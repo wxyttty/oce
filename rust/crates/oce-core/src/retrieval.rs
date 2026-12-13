@@ -272,6 +272,44 @@ fn fuse(
 /// 于是「同一 chunk 被语义低分召回」就抹掉了它的精确高分——P1 的
 /// misc.rs:55 / settings.ts:52 精确分 0.95/0.85，被语义 0.55 左右的同名候选
 /// 顶替，随后在 120 条语义候选里排到百名开外。
+/// 查询是否在要「调用点/使用位置」而非「定义」。
+///
+/// 「`useSettings` 在哪个组件里被调用」期望调用方组件；精确索引同时收了
+/// 定义与调用点，两者分数相近（definition 0.95 / call 0.85），定义会挤掉调用方。
+pub(crate) fn wants_call_sites(query: &str) -> bool {
+    const MARKERS: [&str; 8] = [
+        "被调用",
+        "被使用",
+        "在哪里被",
+        "在哪个组件里被",
+        "所调用的",
+        "使用位置",
+        "调用点",
+        "references",
+    ];
+    let folded = query.to_lowercase();
+    MARKERS.iter().any(|m| folded.contains(m))
+}
+
+/// 按出现类型调整精确分：要调用点时压低定义、要定义时压低调用点。
+fn adjust_by_kind(mut hits: Vec<SearchHit>, query: &str) -> Vec<SearchHit> {
+    if hits.is_empty() {
+        return hits;
+    }
+    let want_calls = wants_call_sites(query);
+    let wants_definition =
+        !want_calls && classify_query_intent(query) == Intent::Symbol;
+    for hit in hits.iter_mut() {
+        match hit.symbol_kind.as_str() {
+            // 引用类查询：定义文件不是答案，压到调用点之下
+            "definition" | "endpoint" if want_calls => hit.score *= 0.6,
+            // 符号类查询：调用点不是答案
+            "call" if wants_definition => hit.score *= 0.6,
+            _ => {}
+        }
+    }
+    hits
+}
 fn absorb_exact_hits(
     exact_hits: Vec<SearchHit>,
     semantic_hits: &mut Vec<SearchHit>,
@@ -308,6 +346,7 @@ fn merge_exact_hits(
     // 同一 chunk 同时有精确分与语义分时取较高者，剩下的才是「仅精确」候选。
     // 这一步必须在分支之前：旧实现用 filter 把两者重叠的精确命中整个丢弃，
     // P1 的 misc.rs:55 / settings.ts:52 因此只剩语义低分，在 120 条里排到百名外。
+    let exact_hits = adjust_by_kind(exact_hits, query);
     let mut semantic_hits = semantic_hits;
     let exact_only = absorb_exact_hits(exact_hits, &mut semantic_hits);
 
@@ -1904,6 +1943,7 @@ mod tests {
             content_hash: "h-seed".into(),
             start_line: 1,
             end_line: 10,
+            symbol_kind: String::new(),
         };
         let mut settings = RetrievalSettings::default();
         settings.graph_expansion_enabled = graph_enabled;
@@ -1994,6 +2034,25 @@ mod tests {
         assert_eq!(audit.llm_rerank_returned, None);
     }
 
+    #[test]
+    fn call_site_query_demotes_definition() {
+        let mut definition = scored_hit("hooks/useSettings.ts", 0.95);
+        definition.symbol_kind = "definition".into();
+        definition.start_line = 1;
+        definition.end_line = 10;
+        let mut call_site = scored_hit("FirstRunNoticeDialog.tsx", 0.85);
+        call_site.symbol_kind = "call".into();
+        call_site.start_line = 5;
+        call_site.end_line = 7;
+        let merged = merge_exact_hits(
+            "`useSettings` 这个 hook 在哪个首次运行提示组件里被调用？",
+            vec![definition, call_site],
+            Vec::new(),
+            &RetrievalSettings::default(),
+            None,
+        );
+        assert_eq!(merged[0].path, "FirstRunNoticeDialog.tsx");
+    }
     #[test]
     fn exact_score_survives_low_semantic_duplicate() {
         // 同一 chunk 既被语义低分召回、又有精确高分：必须保留高分
@@ -2088,6 +2147,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         }
     }
 
@@ -2100,6 +2160,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         }
     }
 

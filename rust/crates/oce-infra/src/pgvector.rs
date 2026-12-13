@@ -368,6 +368,7 @@ impl SearchStore for PgVectorStore {
                     content_hash,
                     start_line: start_line.max(0) as u32,
                     end_line: end_line.max(0) as u32,
+                    symbol_kind: String::new(),
                 }
             })
             .collect();
@@ -429,6 +430,7 @@ impl SearchStore for PgVectorStore {
                             content_hash,
                             start_line: sl.max(0) as u32,
                             end_line: el.max(0) as u32,
+                            symbol_kind: String::new(),
                         });
                     }
                 }

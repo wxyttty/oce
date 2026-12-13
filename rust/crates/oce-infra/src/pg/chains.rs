@@ -276,6 +276,7 @@ impl oce_core::search::ExactSearchStore for PgExactStore {
                 content_hash,
                 start_line: start.max(0) as u32,
                 end_line: end.max(0) as u32,
+                symbol_kind: kind.clone(),
             });
         }
         hits.sort_by(|a, b| {
@@ -412,6 +413,7 @@ impl oce_core::retrieval::FirstChunkLookup for PgFirstChunkLookup {
                     blob_name,
                     path,
                     score: 0.0, // 由调用方填路径分
+                    symbol_kind: String::new(),
                 }
             })
             .collect())

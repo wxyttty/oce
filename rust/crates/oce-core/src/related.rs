@@ -388,6 +388,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 10,
+            symbol_kind: String::new(),
         }
     }
 
@@ -524,6 +525,7 @@ mod relation_hint_tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 10,
+            symbol_kind: String::new(),
         }
     }
 

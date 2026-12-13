@@ -193,6 +193,7 @@ mod tests {
             content_hash: String::new(),
             start_line: start,
             end_line: end,
+            symbol_kind: String::new(),
         }
     }
 

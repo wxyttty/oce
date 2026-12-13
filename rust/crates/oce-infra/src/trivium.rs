@@ -436,6 +436,7 @@ fn payload_to_hit(hit: triviumdb::node::SearchHit) -> Option<(SearchHit, f32)> {
             content_hash,
             start_line,
             end_line,
+            symbol_kind: String::new(),
         },
         hit.score,
     ))

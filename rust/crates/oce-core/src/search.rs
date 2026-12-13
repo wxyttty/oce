@@ -16,6 +16,9 @@ pub struct SearchHit {
     pub content_hash: String,
     pub start_line: u32,
     pub end_line: u32,
+    /// 精确召回时的出现类型（endpoint / definition / call）；语义召回为空。
+    /// 引用类查询（「X 在哪个组件里被调用」）需要调用点，符号类需要定义。
+    pub symbol_kind: String,
 }
 
 /// 标识一个源码出现位置（兼容无 hash 的旧命中）。
@@ -496,6 +499,7 @@ mod tests {
             content_hash: hash.into(),
             start_line: start,
             end_line: end,
+            symbol_kind: String::new(),
         }
     }
 

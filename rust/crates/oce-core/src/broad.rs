@@ -338,6 +338,7 @@ mod tests {
             content_hash: String::new(),
             start_line: start,
             end_line: start,
+            symbol_kind: String::new(),
         }
     }
 

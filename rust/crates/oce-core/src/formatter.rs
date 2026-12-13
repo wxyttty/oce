@@ -209,6 +209,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 2,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval(&[hit]);
         assert!(out.starts_with(HEADER));
@@ -227,6 +228,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval_with_notes(
             &[hit],
@@ -255,6 +257,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval_with_notes(
             &[hit],
@@ -296,6 +299,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         };
         let related = vec![crate::related::RelatedSymbol {
             name: "TokenRefresher".into(),
@@ -339,6 +343,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 1,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval_with_notes(
             &[hit],
@@ -370,6 +375,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 1,
             end_line: 6,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval(&[hit]);
         assert!(out.contains("     1\tline one"));
@@ -392,6 +398,7 @@ mod tests {
             content_hash: String::new(),
             start_line: 7,
             end_line: 9,
+            symbol_kind: String::new(),
         };
         let out = format_retrieval(&[hit]);
         // 第二行按连续行号 8 编号（未识别为标记）

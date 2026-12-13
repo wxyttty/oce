@@ -142,6 +142,7 @@ fn split_hit_into_windows(hit: SearchHit, max_lines: usize) -> Vec<SearchHit> {
                 content_hash: hit.content_hash.clone(),
                 start_line: hit.start_line + a as u32,
                 end_line: hit.start_line + (b - 1) as u32,
+                symbol_kind: hit.symbol_kind.clone(),
             })
         })
         .collect()
@@ -160,6 +161,7 @@ mod tests {
             content_hash: "h".into(),
             start_line: start,
             end_line: start + content.split('\n').count() as u32 - 1,
+            symbol_kind: String::new(),
         }
     }
 
