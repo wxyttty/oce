@@ -266,6 +266,38 @@ fn fuse(
 }
 
 /// 合并精确召回与语义召回（对应 Python `_merge_exact_hits`）。
+/// 把精确命中并入语义候选：同一 chunk 同时出现时取**较高分**。
+///
+/// 旧实现用 `filter(!semantic_keys.contains(...))` 把这些精确命中整个丢弃，
+/// 于是「同一 chunk 被语义低分召回」就抹掉了它的精确高分——P1 的
+/// misc.rs:55 / settings.ts:52 精确分 0.95/0.85，被语义 0.55 左右的同名候选
+/// 顶替，随后在 120 条语义候选里排到百名开外。
+fn absorb_exact_hits(
+    exact_hits: Vec<SearchHit>,
+    semantic_hits: &mut Vec<SearchHit>,
+) -> Vec<SearchHit> {
+    if exact_hits.is_empty() {
+        return Vec::new();
+    }
+    let mut index_by_key: std::collections::HashMap<(String, String, u32, u32, String), usize> =
+        semantic_hits
+            .iter()
+            .enumerate()
+            .map(|(index, hit)| (search_hit_key(hit), index))
+            .collect();
+    let mut exact_only: Vec<SearchHit> = Vec::new();
+    for hit in exact_hits {
+        match index_by_key.get(&search_hit_key(&hit)) {
+            Some(&index) => {
+                if hit.score > semantic_hits[index].score {
+                    semantic_hits[index].score = hit.score;
+                }
+            }
+            None => exact_only.push(hit),
+        }
+    }
+    exact_only
+}
 fn merge_exact_hits(
     query: &str,
     exact_hits: Vec<SearchHit>,
@@ -273,71 +305,55 @@ fn merge_exact_hits(
     settings: &RetrievalSettings,
     llm_max_candidates: Option<usize>,
 ) -> Vec<SearchHit> {
-    if settings.reserved_candidate_slots > 0 && !semantic_hits.is_empty() && !exact_hits.is_empty() {
-        // 通用名额保留（RETRIEVAL_RESERVED_CANDIDATE_SLOTS，默认 0=关闭）：
-        // 精确召回独占的候选按固定名额进入候选池，不被语义融合的平截挤掉——
-        // 把 CALL_CHAIN 的手工 1/3 规则推广到所有意图。分数仍不超过语义锚点，
-        // 避免"精确命中"单靠拼接分压过重排结果。
-        let semantic_keys: std::collections::HashSet<_> =
-            semantic_hits.iter().map(search_hit_key).collect();
-        let mut exact_only: Vec<SearchHit> = exact_hits
-            .iter()
-            .filter(|hit| !semantic_keys.contains(&search_hit_key(hit)))
-            .cloned()
+    // 同一 chunk 同时有精确分与语义分时取较高者，剩下的才是「仅精确」候选。
+    // 这一步必须在分支之前：旧实现用 filter 把两者重叠的精确命中整个丢弃，
+    // P1 的 misc.rs:55 / settings.ts:52 因此只剩语义低分，在 120 条里排到百名外。
+    let mut semantic_hits = semantic_hits;
+    let exact_only = absorb_exact_hits(exact_hits, &mut semantic_hits);
+
+    if settings.reserved_candidate_slots > 0 && !semantic_hits.is_empty() && !exact_only.is_empty()
+    {
+        // 通用名额保留（RETRIEVAL_RESERVED_CANDIDATE_SLOTS）：精确召回独占的候选
+        // 按固定名额进入候选池，不被语义融合的平截挤掉。
+        let candidate_window = llm_max_candidates
+            .unwrap_or(settings.default_top_k)
+            .min(settings.default_top_k)
+            .max(1);
+        let reserved = exact_only
+            .len()
+            .min(settings.reserved_candidate_slots)
+            .min(candidate_window);
+        let semantic_slots = candidate_window.saturating_sub(reserved).max(1);
+        // 上界取语义最高分：精确命中保留自身分数（定义 0.95 / 调用点 0.85）。
+        let anchor_score = semantic_hits.first().map(|hit| hit.score).unwrap_or(0.0);
+        let exact_only: Vec<SearchHit> = exact_only
+            .into_iter()
+            .take(reserved)
+            .map(|mut hit| {
+                hit.score = hit.score.min(anchor_score);
+                hit
+            })
             .collect();
-        if !exact_only.is_empty() {
-            let candidate_window = llm_max_candidates
-                .unwrap_or(settings.default_top_k)
-                .min(settings.default_top_k)
-                .max(1);
-            let reserved = exact_only
-                .len()
-                .min(settings.reserved_candidate_slots)
-                .min(candidate_window);
-            let semantic_slots = candidate_window.saturating_sub(reserved).max(1);
-            // 上界取语义最高分：精确命中保留自身分数（定义 0.95 / 调用点 0.85），
-            // 既不被语义头压过，也不会因为被压到池尾而在截断时消失。
-            let anchor_score = semantic_hits.first().map(|hit| hit.score).unwrap_or(0.0);
-            exact_only = exact_only
-                .into_iter()
-                .take(reserved)
-                .map(|mut hit| {
-                    hit.score = hit.score.min(anchor_score);
-                    hit
-                })
-                .collect();
-            // 语义候选只取 semantic_slots 条再合并：否则共享的窗口全被语义占满，
-            // "保留名额"名存实亡（CALL_CHAIN 分支靠语义词表通常长于 semantic_slots
-            // 才碰巧成立）。
-            let mut merged: Vec<SearchHit> = semantic_hits.into_iter().take(semantic_slots).collect();
-            merged.extend(exact_only);
-            merged.sort_by(|a, b| {
-                b.score
-                    .partial_cmp(&a.score)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            });
-            merged.truncate(settings.default_top_k);
-            return merged;
-        }
+        let mut merged: Vec<SearchHit> =
+            semantic_hits.into_iter().take(semantic_slots).collect();
+        merged.extend(exact_only);
+        merged.sort_by(|a, b| {
+            b.score
+                .partial_cmp(&a.score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        merged.truncate(settings.default_top_k);
+        return merged;
     }
 
     if classify_query_intent(query) == Intent::CallChain && !semantic_hits.is_empty() {
-        let semantic_keys: std::collections::HashSet<_> =
-            semantic_hits.iter().map(search_hit_key).collect();
-        let mut exact_only: Vec<SearchHit> = exact_hits
-            .into_iter()
-            .filter(|hit| !semantic_keys.contains(&search_hit_key(hit)))
-            .collect();
         let candidate_window = llm_max_candidates
             .unwrap_or(settings.default_top_k)
             .min(settings.default_top_k);
         let reserved = exact_only.len().min((candidate_window / 3).max(1));
         let semantic_slots = (candidate_window - reserved).max(1);
-        // 同上：锚点取语义最高分，不取池尾。此前取池尾会把精确命中的
-        // 0.95/0.85 压到「最弱语义分」，再被 truncate 挤掉——P1 的
-        // misc.rs / settings.ts 因此从未进入候选窗口。
         let anchor_score = semantic_hits.first().map(|hit| hit.score).unwrap_or(0.0);
-        exact_only = exact_only
+        let exact_only: Vec<SearchHit> = exact_only
             .into_iter()
             .take(reserved)
             .map(|mut hit| {
@@ -358,7 +374,7 @@ fn merge_exact_hits(
 
     let mut merged: Vec<SearchHit> = Vec::new();
     let mut positions: HashMap<(String, String, u32, u32, String), usize> = HashMap::new();
-    for hit in exact_hits.into_iter().chain(semantic_hits.into_iter()) {
+    for hit in exact_only.into_iter().chain(semantic_hits.into_iter()) {
         let key = search_hit_key(&hit);
         match positions.get(&key) {
             None => {
@@ -380,7 +396,6 @@ fn merge_exact_hits(
     merged.truncate(settings.default_top_k);
     merged
 }
-
 /// 符号定位时，框架 endpoint 定义稳定优先于同名内部实现（对应 `_promote_symbol_endpoints`）。
 /// 符号定位题（"某符号在哪个文件定义"）：重排实测有害。
 ///
@@ -1979,6 +1994,28 @@ mod tests {
         assert_eq!(audit.llm_rerank_returned, None);
     }
 
+    #[test]
+    fn exact_score_survives_low_semantic_duplicate() {
+        // 同一 chunk 既被语义低分召回、又有精确高分：必须保留高分
+        let mut exact = scored_hit("misc.rs", 0.95);
+        exact.start_line = 55;
+        exact.end_line = 70;
+        let mut semantic_dup = scored_hit("misc.rs", 0.55);
+        semantic_dup.start_line = 55;
+        semantic_dup.end_line = 70;
+        let mut weaker = scored_hit("other.rs", 0.66);
+        weaker.start_line = 1;
+        weaker.end_line = 2;
+        let merged = merge_exact_hits(
+            "`misc` 是如何从 UI 触发的？",
+            vec![exact],
+            vec![weaker, semantic_dup],
+            &RetrievalSettings::default(),
+            None,
+        );
+        assert_eq!(merged[0].path, "misc.rs");
+        assert!(merged[0].score >= 0.95);
+    }
     #[test]
     fn rerank_blend_keeps_fused_head() {
         let a = scored_hit("a.rs", 0.9);
