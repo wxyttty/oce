@@ -63,6 +63,22 @@ fn definition_patterns() -> &'static Vec<Regex> {
     })
 }
 
+/// 调用点模式：invoke("x") 这类跨语言调用不是语法定义，
+/// 旧实现只收定义，导致「X 从 UI 触发」只能召回定义文件、召回不到
+/// 调用点（cc-switch Q44：settings.ts 的 invoke("check_for_updates")
+/// 完全缺席，exact recall 只回 misc.rs 一处）。
+fn call_patterns() -> &'static Vec<Regex> {
+    static PATS: OnceLock<Vec<Regex>> = OnceLock::new();
+    PATS.get_or_init(|| {
+        vec![
+            // Tauri / Electron IPC：invoke("name")、invoke<Type>("name")
+            Regex::new(
+                r#"(?m)\binvoke(?:\s*<[^>]*>)?\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]"#,
+            )
+            .unwrap(),
+        ]
+    })
+}
 pub struct SymbolExtractor;
 
 impl SymbolExtractor {
@@ -107,6 +123,25 @@ impl SymbolExtractor {
                 }
             }
         }
+        // 3. 调用点：已作为定义/endpoint 收录的标识符不再按调用点重复登记
+        for pattern in call_patterns() {
+            for caps in pattern.captures_iter(content) {
+                let identifier = &caps[1];
+                let definition_key = (identifier.to_string(), "definition".to_string());
+                let endpoint_key = (identifier.to_string(), "endpoint".to_string());
+                if seen.contains(&definition_key) || seen.contains(&endpoint_key) {
+                    continue;
+                }
+                if seen.insert((identifier.to_string(), "call".to_string())) {
+                    symbols.push(SymbolOccurrence {
+                        identifier: identifier.to_string(),
+                        kind: "call".into(),
+                        start_line,
+                        end_line,
+                    });
+                }
+            }
+        }
         symbols
     }
 
@@ -144,6 +179,20 @@ impl SymbolExtractor {
 mod tests {
     use super::*;
 
+    #[test]
+    fn records_cross_language_call_sites() {
+        let src = r#"
+import { invoke } from "@tauri-apps/api/core";
+async function run() {
+  await invoke("check_for_updates");
+  await invoke<boolean>("save_settings");
+}
+"#;
+        let symbols = SymbolExtractor::extract_symbols(src, 1, 5);
+        let names: Vec<&str> = symbols.iter().map(|s| s.identifier.as_str()).collect();
+        assert!(names.contains(&"check_for_updates"));
+        assert!(names.contains(&"save_settings"));
+    }
     #[test]
     fn extracts_python_defs_and_endpoints() {
         let content = "@app.get(\"/x\")\ndef handler_x():\n    pass\n\nclass Widget:\n    pass\n";
