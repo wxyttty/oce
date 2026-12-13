@@ -28,8 +28,8 @@ def parse_vec(raw: str) -> list[float]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hyde", default="/tmp/hyde-result.json")
-    ap.add_argument("--psql", nargs="+", required=True,
-                    help="前缀命令，例如: sudo docker compose -f docker-compose.service.yml exec -T postgres psql -U oce -d oce -t -A")
+    ap.add_argument("--psql", nargs=argparse.REMAINDER, required=True,
+                    help="放在 -- 之后的 psql 前缀命令，原样传给 subprocess")
     args = ap.parse_args()
 
     results = json.loads(Path(args.hyde).read_text())
