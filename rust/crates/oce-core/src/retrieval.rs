@@ -244,7 +244,30 @@ pub(crate) fn fuse_with_quota(
     source_quota: usize,
 ) -> Vec<SearchHit> {
     if result_lists.len() == 1 {
-        return result_lists[0].clone();
+        // 单路召回（单句查询的常态）：没有 RRF 分，直接按召回顺序截断。
+        // 但 quota 仍要生效——否则单句查询完全绕过来源配额，
+        // 而 gin 的失败题恰好都是单句英文查询。
+        let list = &result_lists[0];
+        if source_quota == 0 || list.len() <= default_top_k {
+            return list.clone();
+        }
+        let (low, high): (Vec<SearchHit>, Vec<SearchHit>) = {
+            let mut low = Vec::new();
+            let mut high = Vec::new();
+            for hit in list.iter() {
+                if is_low_priority_source(&hit.path) {
+                    low.push(hit.clone());
+                } else {
+                    high.push(hit.clone());
+                }
+            }
+            (low, high)
+        };
+        let low_cap = default_top_k.saturating_sub(source_quota).max(default_top_k / 4);
+        let mut selected: Vec<SearchHit> = high.into_iter().take(default_top_k).collect();
+        let room = default_top_k.saturating_sub(selected.len());
+        selected.extend(low.into_iter().take(low_cap.min(room)));
+        return selected;
     }
     let weights: Vec<f32> = weights.iter().copied().take(result_lists.len()).collect();
     let max_score: f32 = weights.iter().map(|w| w / (rrf_k as f32 + 1.0)).sum();
@@ -2140,6 +2163,30 @@ mod tests {
         assert_eq!(audit.llm_rerank_returned, None);
     }
 
+    #[test]
+    fn source_quota_applies_to_single_list_recall() {
+        // 单句查询只有一路召回，fuse 曾直接返回整表，quota 被完全绕过
+        let mut list: Vec<SearchHit> = Vec::new();
+        for i in 0..50 {
+            let mut h = scored_hit("pkg/foo_test.go", 0.9);
+            h.start_line = i + 1;
+            h.end_line = i + 1;
+            list.push(h);
+        }
+        for i in 0..5 {
+            let mut h = scored_hit("pkg/impl.go", 0.8);
+            h.start_line = 100 + i;
+            h.end_line = 100 + i;
+            list.push(h);
+        }
+        let lists = vec![list];
+        let rescued = fuse_with_quota(&lists, &[1.0], 60, 20, 10);
+        let impl_count = rescued
+            .iter()
+            .filter(|h| !is_low_priority_source(&h.path))
+            .count();
+        assert_eq!(impl_count, 5, "quota 在单路召回下也要保留实现文件");
+    }
     #[test]
     fn source_quota_reserves_slots_for_implementation_files() {
         // 三路召回里测试文件占绝大多数；quota>0 时必须给实现文件留席位
